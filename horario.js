@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let isMasterMode = false;
     let activeGroup = Object.keys(groups)[0] || "PTC";
     // Default to CARLOS selected for "Modo Master"
-    let activeUsers = new Set(['CARLOS']);
+    let activeUsers = new Set(['EDUARDO']);
     let lastSearchedUser = null;
     
     console.log('Groups initialized:', groups);
@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadFromGoogleSheet() {
         try {
-            const res = await fetch('https://docs.google.com/spreadsheets/d/1kNqEDwXe5Iqj9m54E--_WEe2wKxjTschDLgYnXeBS7w/export?format=csv');
+            const res = await fetch('https://docs.google.com/spreadsheets/d/1xX-VlVJHYwhATjRUg0lbc6a5CNH_a3MlMrOvC4PHKn0/gviz/tq?tqx=out:csv&gid=1470879596&t=' + Date.now());
             const text = await res.text();
             const workbook = XLSX.read(text, { type: 'string' });
             const sheetName = workbook.SheetNames[0];
@@ -430,8 +430,8 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             console.log("Iniciando carga de datos de contratos...");
             const [resConta, resPln] = await Promise.all([
-                fetch('https://docs.google.com/spreadsheets/d/1CAx1uAYYlUBSBzZx0Yhp9fbyzURHTjACwYLLUJ6XROI/export?format=csv&gid=710892901'),
-                fetch('https://docs.google.com/spreadsheets/d/1CAx1uAYYlUBSBzZx0Yhp9fbyzURHTjACwYLLUJ6XROI/export?format=csv&gid=2112711805')
+                fetch('https://docs.google.com/spreadsheets/d/1CAx1uAYYlUBSBzZx0Yhp9fbyzURHTjACwYLLUJ6XROI/gviz/tq?tqx=out:csv&gid=710892901&t=' + Date.now()),
+                fetch('https://docs.google.com/spreadsheets/d/1CAx1uAYYlUBSBzZx0Yhp9fbyzURHTjACwYLLUJ6XROI/gviz/tq?tqx=out:csv&gid=2112711805&t=' + Date.now())
             ]);
 
             if (!resConta.ok || !resPln.ok) throw new Error("Error al descargar los CSV de contratos");
@@ -787,14 +787,15 @@ document.addEventListener('DOMContentLoaded', () => {
     loadFromGoogleSheet();
     loadContractData();
 
-    const mod1Check = document.getElementById('mod1Check');
-    const mod2Check = document.getElementById('mod2Check');
-    const junio1Check = document.getElementById('junio1Check');
-    const junio2Check = document.getElementById('junio2Check');
-    if (mod1Check) mod1Check.addEventListener('change', renderCourses);
-    if (mod2Check) mod2Check.addEventListener('change', renderCourses);
-    if (junio1Check) junio1Check.addEventListener('change', renderCourses);
-    if (junio2Check) junio2Check.addEventListener('change', renderCourses);
+    const agosto1Check = document.getElementById('agosto1Check');
+    const agosto2Check = document.getElementById('agosto2Check');
+    const octubre1Check = document.getElementById('octubre1Check');
+    const octubre2Check = document.getElementById('octubre2Check');
+    
+    if (agosto1Check) agosto1Check.addEventListener('change', renderCourses);
+    if (agosto2Check) agosto2Check.addEventListener('change', renderCourses);
+    if (octubre1Check) octubre1Check.addEventListener('change', renderCourses);
+    if (octubre2Check) octubre2Check.addEventListener('change', renderCourses);
 
     // Group Logic
     function renderGroupSelector() {
@@ -1141,7 +1142,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const parts = str.split('-');
         
         let sede = 'Sede';
-        const sedes = ['ATE', 'VES', 'NOR', 'AQP', 'SJL', 'CAL', 'CIX'];
+        const sedes = ['ATE', 'VES', 'NOR', 'AQP', 'TJ', 'CAL', 'CIX'];
         sedes.forEach(s => { if (str.includes(s)) sede = s; });
 
         let modality = 'Presencial';
@@ -1325,28 +1326,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const activeCoursesList = [];
         const renderedCourseKeys = new Set();
         
-        const mod1Check = document.getElementById('mod1Check');
-        const mod2Check = document.getElementById('mod2Check');
-        const junio1Check = document.getElementById('junio1Check');
-        const junio2Check = document.getElementById('junio2Check');
+        const agosto1Check = document.getElementById('agosto1Check');
+        const agosto2Check = document.getElementById('agosto2Check');
+        const octubre1Check = document.getElementById('octubre1Check');
+        const octubre2Check = document.getElementById('octubre2Check');
 
-        const showMarzo1 = mod1Check ? mod1Check.checked : true;
-        const showMarzo2 = mod2Check ? mod2Check.checked : true;
-        const showJunio1 = junio1Check ? junio1Check.checked : true;
-        const showJunio2 = junio2Check ? junio2Check.checked : true;
+        const showAgosto1 = agosto1Check ? agosto1Check.checked : true;
+        const showAgosto2 = agosto2Check ? agosto2Check.checked : true;
+        const showOctubre1 = octubre1Check ? octubre1Check.checked : true;
+        const showOctubre2 = octubre2Check ? octubre2Check.checked : true;
 
         const isCourseVisible = (c) => {
             const p = (c.periodo || '').toUpperCase();
             const m = (c.modulo || '').toString();
 
             if (p === '' && m === '') {
-                return showMarzo1 || showMarzo2 || showJunio1 || showJunio2;
+                return showAgosto1 || showAgosto2 || showOctubre1 || showOctubre2;
             }
 
-            if (showMarzo1 && ((p === 'ENE' || p === 'ENERO') && m === '2' || p === 'MARZO' && m === '1')) return true;
-            if (showMarzo2 && p === 'MARZO' && m === '2') return true;
-            if (showJunio1 && p === 'JUNIO' && m === '1') return true;
-            if (showJunio2 && p === 'JUNIO' && m === '2') return true;
+            if (showAgosto1 && p === 'AGOSTO' && m === '1') return true;
+            if (showAgosto2 && p === 'AGOSTO' && m === '2') return true;
+            if (showOctubre1 && p === 'OCTUBRE' && m === '1') return true;
+            if (showOctubre2 && p === 'OCTUBRE' && m === '2') return true;
 
             return false;
         };
@@ -1526,12 +1527,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="course-name" title="${course.name}">${course.name}</div>
                 <div class="course-info sede-info"><span class="info-label">Sede:</span> ${course.sede}${roomText}</div>
                 <div class="course-info mod-info"><span class="info-label">Mod:</span> ${course.modality}</div>
-                <span class="user-tag" style="color: ${userColorVar}">${course.user}</span>
             `;
         } else {
             card.innerHTML = `
                 <div class="course-name" title="${course.name}">${course.name}</div>
-                <span class="user-tag" style="color: ${userColorVar}">${course.user}</span>
                 ${nrcSecText ? `<div class="course-info nrc-info" style="font-weight:600;">${nrcSecText}</div>` : ''}
                 <div class="course-info time-info">${course.startTime} - ${course.endTime} (${horasText})</div>
                 <div class="course-info sede-info"><span class="info-label">Sede:</span> ${course.sede}${roomText}</div>
@@ -1542,7 +1541,23 @@ document.addEventListener('DOMContentLoaded', () => {
         // Apply background and border color if teacher is not one of the hardcoded BTC ones
         // The hardcoded ones have data-user CSS rules, others will use this fallback
         const hardcoded = ["eduardo", "jose", "jorge", "carlos", "mirko", "luis"];
-        if (!hardcoded.includes(cleanName)) {
+        
+        const sedeUpper = (course.sede || "").toUpperCase();
+        let overrideSede = false;
+        
+        if (sedeUpper === "TJ") {
+            card.style.backgroundColor = "#ffebee";
+            card.style.borderLeft = "4px solid #ef5350";
+            card.style.color = "#b71c1c";
+            overrideSede = true;
+        } else if (sedeUpper === "AQP") {
+            card.style.backgroundColor = "#e1f5fe";
+            card.style.borderLeft = "4px solid #03a9f4";
+            card.style.color = "#01579b";
+            overrideSede = true;
+        }
+
+        if (!overrideSede && !hardcoded.includes(cleanName)) {
             card.style.borderLeft = `4px solid ${userColorVar}`;
             // Add slight transparency by appending '15' (hex for ~8% opacity) if it's a hex code, or use a trick for variables
             if (userColorVar.startsWith('#')) {
@@ -1780,7 +1795,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             try {
                 // Download the CSV from the source Google Sheet
-                const res = await fetch('https://docs.google.com/spreadsheets/d/1kjTbXxll7tWa76whBj04P-7cBV7EkOwEhM4OK3CukIs/export?format=csv');
+                const res = await fetch('https://docs.google.com/spreadsheets/d/1kjTbXxll7tWa76whBj04P-7cBV7EkOwEhM4OK3CukIs/gviz/tq?tqx=out:csv&t=' + Date.now());
                 if (!res.ok) throw new Error("Error downloading CSV");
                 
                 const blob = await res.blob();
@@ -1839,7 +1854,7 @@ document.addEventListener('DOMContentLoaded', () => {
             'NOR': 'NORTE',
             'VIRTUAL': 'VIRTUAL',
             'PRC': 'SURCO',
-            'SJL': 'SAN JUAN DE LURIGANCHO',
+            'TJ': 'THOMAS JEFFERSON',
             'CRT': 'CERTUS',
             'SUR': 'SURCO',
             'CEN': 'CENTRO',
@@ -1952,7 +1967,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const colSedeMap = new Map();
                     let lastSedeFound = "VIRTUAL";
-                    const knownSedes = ['ATE', 'VES', 'NOR', 'AQP', 'VIRTUAL', 'PRC', 'SJL', 'CRT', 'CEN', 'SUR', 'CHY'];
+                    const knownSedes = ['ATE', 'VES', 'NOR', 'AQP', 'VIRTUAL', 'PRC', 'TJ', 'CRT', 'CEN', 'SUR', 'CHY'];
 
                     for (let c = 0; c < colHeaders.length; c++) {
                         for (let r = 0; r < headerRowIdx; r++) {

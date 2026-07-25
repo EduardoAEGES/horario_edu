@@ -226,10 +226,10 @@ body {
 
 .group-selector {
     display: flex;
-    gap: 4px;
+    gap: 2px;
     background: #f1f5f9;
-    padding: 4px;
-    border-radius: 8px;
+    padding: 1px;
+    border-radius: 0px;
 }
 
 .group-btn {

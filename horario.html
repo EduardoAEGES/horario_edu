@@ -16,8 +16,7 @@
             
             <!-- Título largo y bonito -->
             <div class="logo-area-framed">
-                <img src="LOGO_CERTUS.png" alt="Certus Logo" class="certus-logo">
-                <h1>HORARIOS - EQUIPO COT PLN</h1>
+                <h1>HORARIO DE EDUARDO</h1>
             </div>
             
             <!-- Controles enmarcados -->
@@ -28,36 +27,13 @@
                     
                     <!-- Selector de Grupo -->
                     <div class="group-section">
-                        <label class="control-label">
-                            <i class="fas fa-users"></i> EQUIPO
-                        </label>
                         <div class="group-controls">
                             <nav class="group-selector" id="groupSelector">
                                 <!-- Groups will be injected by JS -->
                             </nav>
-                            <button id="addGroupBtn" class="icon-btn" title="Agregar Grupo">
-                                <i class="fas fa-folder-plus"></i>
-                            </button>
                         </div>
                     </div>
 
-                    <!-- Búsqueda de Docente -->
-                    <div class="user-search-area" id="teacherSearchArea">
-                        <label class="control-label">
-                            <i class="far fa-user"></i> DOCENTE
-                        </label>
-                        <div class="search-bar-row">
-                            <div class="search-input-wrapper">
-                                <i class="fas fa-search search-icon"></i>
-                                <input type="text" id="userSearchInput" placeholder="Buscar por apellidos y nombres..." autocomplete="off">
-                                <i class="fas fa-times clear-search-icon" id="clearSearchBtn" title="Limpiar búsqueda" style="display: none;"></i>
-                                <ul id="searchResults" class="search-results hidden"></ul>
-                            </div>
-                            <button id="searchScheduleBtn" class="primary-btn search-btn">
-                                <i class="fas fa-search"></i> BUSCAR HORARIO
-                            </button>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Derecha: Acciones y Filtros -->
@@ -66,31 +42,19 @@
                     <!-- Filtros de Módulo -->
                     <div class="module-filters">
                         <label>
-                            <input type="checkbox" id="mod1Check" value="1"> MARZO 1
+                            <input type="checkbox" id="agosto1Check" value="1" checked> AGOSTO 1
                         </label>
                         <label>
-                            <input type="checkbox" id="mod2Check" value="2" checked> MARZO 2
+                            <input type="checkbox" id="agosto2Check" value="2"> AGOSTO 2
                         </label>
                         <label>
-                            <input type="checkbox" id="junio1Check" value="1" checked> JUNIO 1
+                            <input type="checkbox" id="octubre1Check" value="1"> OCTUBRE 1
                         </label>
                         <label>
-                            <input type="checkbox" id="junio2Check" value="2"> JUNIO 2
+                            <input type="checkbox" id="octubre2Check" value="2"> OCTUBRE 2
                         </label>
                     </div>
                     
-                    <!-- Botones de Acción -->
-                    <div class="action-buttons">
-                        <button id="addCourseBtn" class="primary-btn">
-                            <i class="fas fa-plus"></i> Agregar Curso
-                        </button>
-                        <button id="btnConvertExcel" class="primary-btn-outline export-btn">
-                            <i class="fas fa-file-excel"></i> Exportar
-                        </button>
-                        <button id="returnToPtcBtn" class="primary-btn-outline return-btn" style="display: none;">
-                            <i class="fas fa-undo"></i> Volver a PTC
-                        </button>
-                    </div>
                 </div>
                 
                 <!-- Contenedor de docentes del grupo activo (botones y botón de Añadir) -->
@@ -99,8 +63,6 @@
                     </nav>
                 </div>
                 
-                <!-- Resumen de Carga Horaria y Contrato -->
-                <div id="teacherStatsContainer" class="teacher-stats-container" style="width: 100%;"></div>
             </div>
         </header>
 
@@ -193,7 +155,7 @@
                         <option value="ATE">ATE</option>
                         <option value="SURCO">SURCO</option>
                         <option value="NOR">NOR</option>
-                        <option value="SJL">SJL</option>
+                        <option value="TJ">TJ</option>
                         <option value="VIRTUAL">VIRTUAL</option>
                         <option value="VES">VES</option>
                         <option value="OTROS">OTROS</option>
