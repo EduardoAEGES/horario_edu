@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mi Horario y Eventos - Eduardo | Odoo Style</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pri:#714B67;--pri-l:#f3edf2;--pri-d:#51364A;
+  --acc:#00A09D;--acc-l:#e6f7f7;--acc-d:#007a78;
+  --warn:#E4A900;--warn-l:#fef8e7;--warn-d:#a67c00;
+  --danger:#D9534F;--danger-l:#fdf0f0;
+  --info:#5B7ECF;--info-l:#eef1fa;
+  --ok:#21B799;--ok-l:#e8f8f4;
+  --bg:#F8F9FA;--bg2:#FFFFFF;--bg3:#F0F1F3;
+  --tx:#1F1F21;--tx2:#585862;--tx3:#8F8F9D;--tx4:#B8B8C3;
+  --brd:#E2E2EA;--brd2:#EEEFF2;
+  --r:10px;--rf:20px;
+  --ff:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  --tr:.2s ease;
+  --sh:0 1px 3px rgba(0,0,0,.06);--sh2:0 4px 12px rgba(0,0,0,.08);
+  /* Pastel block colors (Odoo-like) */
+  --p0:#E8F0FE;--p0b:#4285F4;--p0t:#1A56DB;
+  --p1:#F3E8FD;--p1b:#A855F7;--p1t:#7C3AED;
+  --p2:#E6F7F0;--p2b:#21B799;--p2t:#0F8A6E;
+  --p3:#FEF3E2;--p3b:#F59E0B;--p3t:#B45309;
+  --p4:#FDE8EF;--p4b:#EC4899;--p4t:#BE185D;
+  --p5:#E8F7FD;--p5b:#06B6D4;--p5t:#0E7490;
+  --p6:#FEE8E8;--p6b:#EF4444;--p6t:#B91C1C;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:var(--ff);background:var(--bg);color:var(--tx);min-height:100vh;
+  min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* HEADER */
+.hdr{position:sticky;top:0;z-index:100;background:#fff;
+  border-bottom:1px solid var(--brd);padding:10px 14px;box-shadow:var(--sh)}
+.hdr-row{display:flex;align-items:center;justify-content:space-between}
+.hdr h1{font-size:1.1rem;font-weight:800;color:var(--pri);display:flex;align-items:center;gap:6px}
+.hdr-sub{font-size:.63rem;color:var(--tx3);font-weight:500;margin-top:1px}
+.hdr-pills{display:flex;gap:4px}
+.pill{padding:6px 10px;border-radius:var(--rf);border:1px solid var(--brd);
+  background:#fff;color:var(--tx2);font-family:var(--ff);font-size:.64rem;
+  font-weight:600;cursor:pointer;transition:all var(--tr);-webkit-tap-highlight-color:transparent}
+.pill:active{transform:scale(.95)}
+.pill.on{background:var(--pri);color:#fff;border-color:var(--pri);box-shadow:0 2px 8px rgba(113,75,103,.25)}
+
+/* WEEK NAV BAR */
+.week-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;
+  background:#fff;border-bottom:1px solid var(--brd2);font-size:.76rem;font-weight:700;color:var(--tx)}
+.w-btn{background:var(--bg3);border:1px solid var(--brd);color:var(--tx2);padding:5px 10px;
+  border-radius:var(--rf);font-size:.68rem;font-weight:600;cursor:pointer;transition:all var(--tr)}
+.w-btn:active{transform:scale(.95);background:var(--brd)}
+.w-label{font-size:.78rem;font-weight:800;color:var(--pri-d)}
+.w-today-btn{background:var(--acc-l);color:var(--acc-d);border:1px solid var(--acc);
+  padding:4px 10px;border-radius:var(--rf);font-size:.65rem;font-weight:700;cursor:pointer;
+  transition:all var(--tr);margin-left:6px;display:none}
+
+/* DAY NAV TABS */
+.day-nav{display:flex;gap:4px;padding:8px 10px;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  position:sticky;top:53px;z-index:99;background:#fff;border-bottom:1px solid var(--brd)}
+.day-nav::-webkit-scrollbar{display:none}
+.dnav{flex:1;min-width:44px;flex-shrink:0;padding:6px 4px;border-radius:var(--r);
+  border:1.5px solid transparent;background:transparent;color:var(--tx3);
+  font-family:var(--ff);cursor:pointer;transition:all var(--tr);-webkit-tap-highlight-color:transparent;
+  text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+.dnav:active{transform:scale(.95)}
+.dn-num{font-size:.95rem;font-weight:800;line-height:1.1}
+.dn-name{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.dnav.on{background:var(--pri);color:#fff;box-shadow:0 2px 6px rgba(113,75,103,.25)}
+.dnav.on .dn-name, .dnav.on .dn-num{color:#fff}
+.dnav.today-mark{border-color:var(--acc);background:var(--acc-l)}
+.dnav.today-mark .dn-num{color:var(--acc-d)}
+.dnav.on.today-mark{background:var(--pri);border-color:var(--acc)}
+.dnav.on.today-mark .dn-num{color:#fff}
+
+/* 3-DAY CONTAINER */
+.three-days{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling:touch;scrollbar-width:none}
+.three-days::-webkit-scrollbar{display:none}
+.day-panel{flex:0 0 100%;width:100%;scroll-snap-align:center;
+  padding:14px 14px 110px;min-height:calc(100vh - 130px);min-height:calc(100dvh - 130px)}
+
+/* Day header */
+.day-hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.day-hdr h2{font-size:1.1rem;font-weight:800;color:var(--tx)}
+.dbdg{font-size:.56rem;font-weight:700;padding:3px 8px;border-radius:var(--rf);text-transform:uppercase;letter-spacing:.04em}
+.dbdg.cnt{background:var(--pri-l);color:var(--pri)}
+.dbdg.evt{background:var(--warn-l);color:var(--warn-d)}
+.dbdg.today-b{background:var(--acc-l);color:var(--acc-d)}
+
+/* Now bar */
+.now-bar{display:flex;align-items:center;gap:7px;padding:7px 12px;margin-bottom:12px;
+  background:var(--acc-l);border:1px solid rgba(0,160,157,.2);border-radius:var(--r)}
+.now-dot{width:7px;height:7px;border-radius:50%;background:var(--acc);flex-shrink:0;
+  animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.now-txt{font-size:.7rem;font-weight:700;color:var(--acc-d)}
+
+/* COURSE / EVENT BLOCK */
+.cblock{position:relative;margin-bottom:10px;border-radius:var(--r);overflow:hidden;
+  border:1px solid var(--brd2);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  animation:sUp .25s ease forwards;opacity:0;transition:transform .15s ease;box-shadow:var(--sh)}
+.cblock:nth-child(2){animation-delay:.03s}.cblock:nth-child(3){animation-delay:.06s}
+.cblock:nth-child(4){animation-delay:.09s}.cblock:nth-child(5){animation-delay:.12s}
+@keyframes sUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.cblock:active{transform:scale(.985)}
+
+/* Color left strip + background */
+.cblock::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px}
+.cblock.c0{background:var(--p0)}.cblock.c0::before{background:var(--p0b)}
+.cblock.c1{background:var(--p1)}.cblock.c1::before{background:var(--p1b)}
+.cblock.c2{background:var(--p2)}.cblock.c2::before{background:var(--p2b)}
+.cblock.c3{background:var(--p3)}.cblock.c3::before{background:var(--p3b)}
+.cblock.c4{background:var(--p4)}.cblock.c4::before{background:var(--p4b)}
+.cblock.c5{background:var(--p5)}.cblock.c5::before{background:var(--p5b)}
+.cblock.c6{background:var(--p6)}.cblock.c6::before{background:var(--p6b)}
+
+.cblock.is-evento{border:1.5px dashed var(--p3t);background:#fff9f2}
+.cblock.is-evento::before{background:var(--p3b);width:6px}
+
+.cb-in{padding:11px 12px 11px 16px}
+
+/* Top row: time + badges */
+.cb-top{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+.cb-t{font-size:.92rem;font-weight:800;color:var(--tx);letter-spacing:-.01em}
+.cb-dur{font-size:.55rem;font-weight:600;padding:2px 6px;border-radius:var(--rf);background:rgba(0,0,0,.06);color:var(--tx2)}
+.cb-mod{font-size:.54rem;font-weight:800;padding:2px 7px;border-radius:var(--rf);text-transform:uppercase;letter-spacing:.05em;margin-left:auto}
+.cb-mod.m1{background:rgba(66,133,244,.15);color:var(--p0t)}
+.cb-mod.m2{background:rgba(245,158,11,.15);color:var(--p3t)}
+.cb-mod.ev{background:var(--warn-l);color:var(--warn-d);border:1px solid rgba(228,169,0,.3)}
+
+/* Modality & category tags */
+.cb-tags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}
+.cb-moda{display:inline-flex;align-items:center;gap:3px;font-size:.58rem;font-weight:700;padding:2px 7px;border-radius:var(--rf)}
+.cb-moda.virt{background:rgba(168,85,247,.12);color:var(--p1t)}
+.cb-moda.pres{background:rgba(33,183,153,.12);color:var(--p2t)}
+.cb-moda.cat{background:rgba(245,158,11,.15);color:var(--p3t)}
+
+/* Name */
+.cb-name{font-size:.86rem;font-weight:800;line-height:1.25;margin-bottom:6px;color:var(--tx)}
+
+/* Details grid */
+.cb-dets{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+.cb-d{display:flex;align-items:center;gap:4px;font-size:.64rem;color:var(--tx2);padding:1px 0}
+.cb-d-i{font-size:.68rem;flex-shrink:0;width:14px;text-align:center}
+.cb-d-v{font-weight:700;color:var(--tx)}
+.cb-d.full{grid-column:1/-1}
+
+/* Salon row with edit button */
+.salon-row{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,0,0,.08)}
+.salon-text{font-size:.65rem;color:var(--tx2);display:flex;align-items:center;gap:4px;flex:1}
+.salon-text .cb-d-v{color:var(--tx)}
+.salon-btn{padding:4px 10px;border-radius:var(--rf);border:1px solid var(--brd);
+  background:#fff;color:var(--pri);font-family:var(--ff);font-size:.6rem;font-weight:700;
+  cursor:pointer;transition:all var(--tr);-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:3px}
+.salon-btn:active{transform:scale(.95);background:var(--pri-l)}
+
+/* No classes */
+.no-cls{text-align:center;padding:44px 20px}
+.no-cls-i{font-size:2.6rem;margin-bottom:8px;display:block;opacity:.8}
+.no-cls-t{font-size:.86rem;color:var(--tx2);font-weight:700}
+.no-cls-s{font-size:.7rem;color:var(--tx4);margin-top:4px}
+
+/* Day summary */
+.day-sum{display:flex;gap:6px;margin-top:14px;padding:10px;background:#fff;
+  border-radius:var(--r);border:1px solid var(--brd2);box-shadow:var(--sh)}
+.ds-i{flex:1;text-align:center}
+.ds-n{font-size:.95rem;font-weight:800;color:var(--pri)}
+.ds-l{font-size:.55rem;font-weight:600;color:var(--tx3);text-transform:uppercase;letter-spacing:.04em}
+
+/* Swipe hint */
+.swipe-hint{text-align:center;padding:10px;font-size:.58rem;color:var(--tx4)}
+
+/* FAB */
+.fab{position:fixed;bottom:22px;right:16px;width:54px;height:54px;border-radius:50%;
+  border:none;background:var(--pri);color:#fff;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;box-shadow:0 4px 16px rgba(113,75,103,.4);
+  transition:all var(--tr);z-index:50;-webkit-tap-highlight-color:transparent}
+.fab:active{transform:scale(.88)}
+.fab svg{width:26px;height:26px}
+
+/* MODALS */
+.mover{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.35);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:200;
+  display:flex;align-items:flex-end;justify-content:center;
+  opacity:0;visibility:hidden;transition:all .25s ease}
+.mover.on{opacity:1;visibility:visible}
+.mdl{background:#fff;border-radius:16px 16px 0 0;width:100%;max-width:520px;
+  max-height:92vh;overflow-y:auto;transform:translateY(100%);
+  transition:transform .35s cubic-bezier(.32,.72,0,1);padding:0 18px 32px;
+  -webkit-overflow-scrolling:touch}
+.mover.on .mdl{transform:translateY(0)}
+.mhd{display:flex;align-items:center;justify-content:space-between;
+  padding:16px 0 10px;position:sticky;top:0;background:#fff;z-index:10;
+  border-bottom:1px solid var(--brd2);margin-bottom:12px}
+.mhd h2{font-size:1rem;font-weight:800;color:var(--tx)}
+.mx{width:32px;height:32px;border-radius:50%;border:none;
+  background:var(--bg3);color:var(--tx3);display:flex;
+  align-items:center;justify-content:center;cursor:pointer;transition:all var(--tr)}
+.mx:active{background:var(--brd)}
+
+/* Form & Type Switcher */
+.type-switch{display:flex;gap:6px;background:var(--bg3);padding:4px;border-radius:var(--r);margin-bottom:12px}
+.tsw-opt{flex:1;text-align:center;cursor:pointer}
+.tsw-opt input{display:none}
+.tsw-opt span{display:block;padding:8px 10px;border-radius:8px;font-size:.74rem;font-weight:700;color:var(--tx2);transition:all var(--tr)}
+.tsw-opt input:checked + span{background:#fff;color:var(--pri);box-shadow:var(--sh)}
+
+.mfm{display:flex;flex-direction:column;gap:12px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:.66rem;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.04em}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type="text"],input[type="number"],input[type="date"],input[type="time"],select,textarea{
+  font-family:var(--ff);font-size:.84rem;font-weight:500;color:var(--tx);
+  background:var(--bg);border:1px solid var(--brd);border-radius:var(--r);
+  padding:10px 12px;outline:none;transition:all var(--tr);-webkit-appearance:none;appearance:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);box-shadow:0 0 0 3px rgba(113,75,103,.1);background:#fff}
+select{background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%238F8F9D' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+textarea{resize:vertical;min-height:48px}
+::placeholder{color:var(--tx4)}
+
+.dp{display:flex;flex-wrap:wrap;gap:4px}
+.dchip{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dchip input{display:none}
+.dchip span{display:inline-block;padding:7px 11px;border-radius:var(--rf);background:var(--bg);
+  border:1px solid var(--brd);font-size:.74rem;font-weight:600;color:var(--tx2);transition:all var(--tr)}
+.dchip input:checked + span{background:var(--pri);color:#fff;border-color:var(--pri)}
+
+.tsg{padding:8px;background:var(--bg);border-radius:var(--r);border:1px solid var(--brd2);margin-bottom:4px}
+.tst{font-size:.66rem;font-weight:700;color:var(--tx2);margin-bottom:4px;display:flex;align-items:center;justify-content:space-between}
+.tsr{display:flex;gap:6px;align-items:center}
+.tsr input{flex:1}.tsr span{color:var(--tx3);font-size:.76rem;font-weight:600}
+.del-row-btn{border:none;background:transparent;color:var(--danger);font-size:.85rem;cursor:pointer;padding:2px 6px}
+
+.add-date-btn{background:var(--bg3);border:1px dashed var(--brd);color:var(--pri);font-weight:700;
+  font-size:.76rem;padding:8px;border-radius:var(--r);cursor:pointer;text-align:center;transition:all var(--tr)}
+.add-date-btn:active{background:var(--pri-l)}
+
+.fa{display:flex;gap:8px;margin-top:6px}
+.bp,.bs,.bd{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:12px;border:none;border-radius:var(--r);font-family:var(--ff);font-size:.82rem;
+  font-weight:700;cursor:pointer;transition:all var(--tr);-webkit-tap-highlight-color:transparent}
+.bp{background:var(--pri);color:#fff;box-shadow:0 3px 10px rgba(113,75,103,.25)}
+.bp:active{transform:scale(.97)}
+.bs{background:var(--bg);color:var(--tx2);border:1px solid var(--brd)}.bs:active{background:var(--bg3)}
+.bd{background:var(--danger-l);color:var(--danger)}.bd:active{background:#fce4e4}
+
+/* Detail modal */
+.drow{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--brd2)}
+.drow:last-child{border-bottom:none}
+.dlb{font-size:.66rem;font-weight:700;color:var(--tx3);text-transform:uppercase;letter-spacing:.04em;flex-shrink:0}
+.dvl{font-size:.8rem;font-weight:600;color:var(--tx);text-align:right;max-width:64%}
+.dact{padding-top:12px;display:flex;gap:8px}
+
+/* Salon edit mini-modal */
+.salon-edit-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.3);
+  z-index:250;display:flex;align-items:center;justify-content:center;padding:20px;
+  opacity:0;visibility:hidden;transition:all .2s ease}
+.salon-edit-overlay.on{opacity:1;visibility:visible}
+.salon-edit-box{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:340px;
+  box-shadow:var(--sh2);transform:scale(.9);transition:transform .25s ease}
+.salon-edit-overlay.on .salon-edit-box{transform:scale(1)}
+.salon-edit-box h3{font-size:.92rem;font-weight:800;color:var(--tx);margin-bottom:4px}
+.salon-edit-box .se-sub{font-size:.7rem;color:var(--tx3);margin-bottom:12px}
+.salon-edit-box input{margin-bottom:12px}
+.salon-edit-btns{display:flex;gap:6px}
+.salon-edit-btns button{flex:1}
+
+/* Toast */
+.toast{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#fff;color:var(--tx);padding:10px 20px;border-radius:var(--rf);
+  font-size:.76rem;font-weight:700;box-shadow:var(--sh2);
+  border:1px solid var(--brd);opacity:0;visibility:hidden;transition:all .3s ease;z-index:300;white-space:nowrap}
+.toast.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+
+@media(min-width:420px){.cb-name{font-size:.9rem}.cb-t{font-size:.96rem}.day-panel{padding:14px 18px 110px}}
+@media(min-width:768px){.three-days{max-width:620px;margin:0 auto}.day-nav,.week-bar,.hdr{max-width:620px;margin-left:auto;margin-right:auto}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-row">
+    <div>
+      <h1>📚 Mi Horario <span style="font-size:.65rem;background:var(--pri-l);color:var(--pri);padding:2px 7px;border-radius:12px;font-weight:700">Odoo</span></h1>
+      <div class="hdr-sub">Eduardo · Agenda y Eventos</div>
+    </div>
+    <div class="hdr-pills">
+      <button class="pill" data-m="all">Todo</button>
+      <button class="pill on" data-m="1">Mód 1</button>
+      <button class="pill" data-m="2">Mód 2</button>
+    </div>
+  </div>
+</header>
+
+<!-- WEEK CONTROL BAR -->
+<div class="week-bar">
+  <button class="w-btn" id="btn-prev-w">◀ Sem anterior</button>
+  <div style="display:flex;align-items:center">
+    <span class="w-label" id="week-label">Cargando...</span>
+    <button class="w-today-btn" id="btn-today">Hoy</button>
+  </div>
+  <button class="w-btn" id="btn-next-w">Siente Sem ▶</button>
+</div>
+
+<!-- DAY TABS (WITH ACTUAL DATES) -->
+<nav class="day-nav" id="day-nav"></nav>
+
+<div class="three-days" id="three-days"></div>
+
+<button class="fab" id="fab" aria-label="Agregar ítem">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
+
+<!-- ADD / EDIT MODAL -->
+<div class="mover" id="mo-add">
+  <div class="mdl">
+    <div class="mhd"><h2 id="frm-title">➕ Agregar Ítem</h2><button class="mx" id="mx-add"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <form class="mfm" id="frm">
+      
+      <!-- Type Switch: Course vs Event -->
+      <div class="type-switch" id="t-switch-grp">
+        <label class="tsw-opt"><input type="radio" name="f-tipo" value="curso" checked><span>📚 Curso Regular</span></label>
+        <label class="tsw-opt"><input type="radio" name="f-tipo" value="evento"><span>📅 Evento / Examen</span></label>
+      </div>
+
+      <div class="fg"><label id="lbl-nombre">Nombre del Curso *</label><input type="text" id="i-cur" placeholder="Ej: Contabilidad Gerencial / Examen Parcial" required></div>
+      
+      <!-- ONLY FOR EVENT -->
+      <div id="sec-evt" style="display:none" class="mfm">
+        <div class="fr">
+          <div class="fg"><label>Categoría</label>
+            <select id="i-cat">
+              <option value="📝 Examen / Práctica">📝 Examen / Práctica</option>
+              <option value="🎯 Tarea / Entrega">🎯 Tarea / Entrega</option>
+              <option value="👥 Reunión / Grupo">👥 Reunión / Grupo</option>
+              <option value="💡 Taller / Conferencia">💡 Taller / Conferencia</option>
+              <option value="📌 Actividad Personal">📌 Actividad Personal</option>
+            </select>
+          </div>
+          <div class="fg"><label>Repetición</label>
+            <select id="i-rep">
+              <option value="una_vez">1️⃣ Una sola fecha</option>
+              <option value="varias">🔢 Varias fechas</option>
+              <option value="semanal">🔁 Todas las semanas</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONLY FOR COURSE -->
+      <div id="sec-cur" class="mfm">
+        <div class="fr">
+          <div class="fg"><label>Sección</label><input type="text" id="i-sec" placeholder="Ej: 611D"></div>
+          <div class="fg"><label>Módulo</label><select id="i-mod"><option value="1">Módulo 1</option><option value="2">Módulo 2</option><option value="-">Sin Módulo</option></select></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Turno</label><select id="i-tur"><option value="M">Mañana</option><option value="D">Diurno</option><option value="N">Noche</option><option value="-">Otro</option></select></div>
+          <div class="fg"><label>Ciclo</label><input type="text" id="i-cic" placeholder="Ej: VI"></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>NRC</label><input type="text" id="i-nrc" placeholder="Ej: 1563"></div>
+          <div class="fg"><label>Horas/semana</label><input type="number" id="i-hrs" placeholder="5" min="1" max="35"></div>
+        </div>
+      </div>
+
+      <!-- COMMON FIELDS -->
+      <div class="fr">
+        <div class="fg"><label>Sede / Lugar</label>
+          <select id="i-sed"><option value="AQP">AQP</option><option value="TJ">TJ</option><option value="VES">VES</option><option value="VIRTUAL">Virtual / Zoom</option><option value="OTROS">Otros</option></select>
+        </div>
+        <div class="fg"><label>Modalidad</label><select id="i-moda"><option value="PRESENCIAL">Presencial</option><option value="VIRTUAL">Virtual</option></select></div>
+      </div>
+
+      <!-- SECTION: WEEKLY DAYS (Used for Courses & Weekly Events) -->
+      <div id="sec-dias" class="mfm">
+        <div class="fg"><label>Días de la semana *</label>
+          <div class="dp" id="dpk">
+            <label class="dchip"><input type="checkbox" value="LUNES"><span>Lun</span></label>
+            <label class="dchip"><input type="checkbox" value="MARTES"><span>Mar</span></label>
+            <label class="dchip"><input type="checkbox" value="MIERCOLES"><span>Mié</span></label>
+            <label class="dchip"><input type="checkbox" value="JUEVES"><span>Jue</span></label>
+            <label class="dchip"><input type="checkbox" value="VIERNES"><span>Vie</span></label>
+            <label class="dchip"><input type="checkbox" value="SABADO"><span>Sáb</span></label>
+            <label class="dchip"><input type="checkbox" value="DOMINGO"><span>Dom</span></label>
+          </div>
+        </div>
+        <div id="tsc"></div>
+      </div>
+
+      <!-- SECTION: SPECIFIC DATES (Used for Single / Multi-date Events) -->
+      <div id="sec-fechas" class="mfm" style="display:none">
+        <div class="fg"><label>Fechas del evento *</label>
+          <div id="date-rows"></div>
+          <button type="button" class="add-date-btn" id="btn-add-date" style="display:none">+ Agregar otra fecha</button>
+        </div>
+      </div>
+
+      <div class="fg"><label>Docente / Responsable</label><input type="text" id="i-doc" placeholder="Ej: Prof. García / Equipo"></div>
+      <div class="fg"><label>Notas / Instrucciones</label><textarea id="i-not" placeholder="Ej: Llevar laptop, temas para examen..." rows="2"></textarea></div>
+      
+      <div class="fa">
+        <button type="button" class="bs" id="b-can">Cancelar</button>
+        <button type="submit" class="bp">✓ Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="mover" id="mo-det">
+  <div class="mdl">
+    <div class="mhd"><h2 id="dt-t">Detalle</h2><button class="mx" id="mx-det"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div id="dt-b"></div>
+    <div class="dact">
+      <button class="bp" id="b-edit">✏️ Editar</button>
+      <button class="bd" id="b-del">🗑 Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- SALON QUICK-EDIT MODAL -->
+<div class="salon-edit-overlay" id="se-over">
+  <div class="salon-edit-box">
+    <h3 id="se-title">Salón / Ambiente</h3>
+    <div class="se-sub" id="se-sub"></div>
+    <input type="text" id="se-input" placeholder="Ej: Aula 201, Lab 3, Enlace Zoom...">
+    <div class="salon-edit-btns">
+      <button class="bs" id="se-cancel">Cancelar</button>
+      <button class="bp" id="se-save">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+const INIT=[
+{id:'c1',tipo:'curso',curso:'AUDITORÍA',sec:'611D',mod:'1',nrc:'1542',hrs:5,tur:'D',sede:'AQP',cic:'VI',moda:'VIRTUAL',dias:['MARTES','VIERNES'],hor:{MARTES:'10:45-13:00',VIERNES:'12:15-13:45'},sal:{},doc:'',not:''},
+{id:'c2',tipo:'curso',curso:'CÁLCULO FINANCIERO Y TRIBUTARIO PARA DJ ANUAL',sec:'611D',mod:'2',nrc:'1392',hrs:10,tur:'D',sede:'AQP',cic:'VI',moda:'PRESENCIAL',dias:['MIERCOLES','VIERNES'],hor:{MIERCOLES:'10:45-14:30',VIERNES:'10:45-14:30'},sal:{},doc:'',not:''},
+{id:'c3',tipo:'curso',curso:'CÁLCULO FINANCIERO Y TRIBUTARIO PARA DJ ANUAL',sec:'613N',mod:'2',nrc:'1394',hrs:10,tur:'N',sede:'AQP',cic:'VI',moda:'PRESENCIAL',dias:['LUNES','MIERCOLES'],hor:{LUNES:'18:15-22:00',MIERCOLES:'18:15-22:00'},sal:{},doc:'',not:''},
+{id:'c4',tipo:'curso',curso:'CONTABILIDAD GERENCIAL',sec:'611D',mod:'1',nrc:'1563',hrs:5,tur:'D',sede:'AQP',cic:'VI',moda:'VIRTUAL',dias:['MIERCOLES','VIERNES'],hor:{MIERCOLES:'10:45-13:00',VIERNES:'10:45-12:15'},sal:{},doc:'',not:''},
+{id:'c5',tipo:'curso',curso:'EXP. FORMATIVA EN SITUACIÓN REAL DE TRABAJO',sec:'611D',mod:'2',nrc:'1407',hrs:2,tur:'D',sede:'AQP',cic:'VI',moda:'PRESENCIAL',dias:['JUEVES'],hor:{JUEVES:'12:15-13:45'},sal:{},doc:'',not:''},
+{id:'c6',tipo:'curso',curso:'GESTIÓN DE COSTOS',sec:'310M',mod:'2',nrc:'833',hrs:8,tur:'M',sede:'AQP',cic:'III',moda:'PRESENCIAL',dias:['MARTES','VIERNES'],hor:{MARTES:'07:00-10:45',VIERNES:'07:00-09:15'},sal:{},doc:'',not:''},
+{id:'c7',tipo:'curso',curso:'SISTEMAS CONTABLES INTEGRADOS',sec:'417M',mod:'1',nrc:'1011',hrs:10,tur:'M',sede:'AQP',cic:'IV',moda:'PRESENCIAL',dias:['LUNES','MIERCOLES'],hor:{LUNES:'07:00-10:45',MIERCOLES:'07:00-10:45'},sal:{},doc:'',not:''},
+{id:'c8',tipo:'curso',curso:'SISTEMAS DE PROCESOS CONTABLES',sec:'310M',mod:'1',nrc:'839',hrs:10,tur:'M',sede:'AQP',cic:'III',moda:'PRESENCIAL',dias:['JUEVES','VIERNES'],hor:{JUEVES:'07:00-10:45',VIERNES:'07:00-10:45'},sal:{},doc:'',not:''},
+{id:'c9',tipo:'curso',curso:'MATEMÁTICAS APLICADAS',sec:'001M',mod:'1',nrc:'1',hrs:4,tur:'M',sede:'TJ',cic:'III',moda:'PRESENCIAL',dias:['LUNES'],hor:{LUNES:'09:45-13:00'},sal:{},doc:'',not:'Bloques: 09:45-10:30 y 10:45-13:00'},
+{id:'c10',tipo:'curso',curso:'ANÁLISIS DE COSTOS Y PRESUPUESTOS',sec:'003T',mod:'1',nrc:'1',hrs:10,tur:'M',sede:'TJ',cic:'III',moda:'PRESENCIAL',dias:['MARTES','JUEVES'],hor:{MARTES:'17:00-19:15',JUEVES:'14:30-16:45'},sal:{},doc:'',not:''},
+{id:'c11',tipo:'curso',curso:'INVESTIGACIÓN CUANTITATIVA',sec:'002T',mod:'1',nrc:'1',hrs:10,tur:'M',sede:'TJ',cic:'III',moda:'PRESENCIAL',dias:['MARTES','MIERCOLES'],hor:{MARTES:'14:30-16:45',MIERCOLES:'15:15-16:45'},sal:{},doc:'',not:''},
+{id:'c12',tipo:'curso',curso:'MATEMÁTICAS APLICADAS',sec:'001M',mod:'2',nrc:'1',hrs:4,tur:'M',sede:'TJ',cic:'III',moda:'PRESENCIAL',dias:['LUNES'],hor:{LUNES:'09:45-13:00'},sal:{},doc:'',not:'Bloques: 09:45-10:30 y 10:45-13:00'},
+{id:'c13',tipo:'curso',curso:'ANÁLISIS DE COSTOS Y PRESUPUESTOS',sec:'003T',mod:'2',nrc:'1',hrs:10,tur:'M',sede:'TJ',cic:'III',moda:'PRESENCIAL',dias:['MARTES','JUEVES'],hor:{MARTES:'17:00-19:15',JUEVES:'14:30-16:45'},sal:{},doc:'',not:''},
+{id:'c14',tipo:'curso',curso:'INVESTIGACIÓN CUANTITATIVA',sec:'002T',mod:'2',nrc:'1',hrs:10,tur:'M',sede:'TJ',cic:'III',moda:'PRESENCIAL',dias:['MARTES','MIERCOLES'],hor:{MARTES:'14:30-16:45',MIERCOLES:'15:15-16:45'},sal:{},doc:'',not:''},
+{id:'c15',tipo:'curso',curso:'TALLER CLOWN',sec:'002C',mod:'1',nrc:'1',hrs:4,tur:'M',sede:'OTROS',cic:'-',moda:'PRESENCIAL',dias:['SABADO'],hor:{SABADO:'17:30-20:30'},sal:{},doc:'',not:''},
+{id:'c16',tipo:'curso',curso:'CLASES DE BAILE',sec:'001B',mod:'1',nrc:'1',hrs:4,tur:'M',sede:'OTROS',cic:'-',moda:'PRESENCIAL',dias:['SABADO'],hor:{SABADO:'15:00-16:30'},sal:{},doc:'',not:''},
+{id:'c17',tipo:'curso',curso:'TALLER CLOWN',sec:'002C',mod:'2',nrc:'1',hrs:4,tur:'M',sede:'OTROS',cic:'-',moda:'PRESENCIAL',dias:['SABADO'],hor:{SABADO:'17:30-20:30'},sal:{},doc:'',not:''},
+{id:'c18',tipo:'curso',curso:'CLASES DE BAILE',sec:'001B',mod:'2',nrc:'1',hrs:4,tur:'M',sede:'OTROS',cic:'-',moda:'PRESENCIAL',dias:['SABADO'],hor:{SABADO:'15:00-16:30'},sal:{},doc:'',not:''},
+{id:'c19',tipo:'curso',curso:'EXP. FORMATIVA EN SITUACIÓN REAL DE TRABAJO',sec:'613N',mod:'2',nrc:'1409',hrs:2,tur:'M',sede:'AQP',cic:'VI',moda:'PRESENCIAL',dias:['VIERNES'],hor:{VIERNES:'20:30-22:00'},sal:{},doc:'',not:''}
+];
+
+const ALL_DAYS=['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO','DOMINGO'];
+const DL={LUNES:'Lunes',MARTES:'Martes',MIERCOLES:'Miércoles',JUEVES:'Jueves',VIERNES:'Viernes',SABADO:'Sábado',DOMINGO:'Domingo'};
+const DS={LUNES:'Lun',MARTES:'Mar',MIERCOLES:'Mié',JUEVES:'Jue',VIERNES:'Vie',SABADO:'Sáb',DOMINGO:'Dom'};
+const TL={M:'Mañana',D:'Diurno',N:'Noche',T:'Tarde'};
+const COLS=['c0','c1','c2','c3','c4','c5','c6'];
+const cmap={};let ci=0;
+function gc(n){if(!cmap[n]){cmap[n]=COLS[ci%COLS.length];ci++}return cmap[n]}
+
+let courses=[],curMod='1',selId=null,editId=null;
+let salonEditId=null,salonEditKey=null;
+
+// CALENDAR & DATE MATH
+let selectedDateStr = toDateStr(new Date());
+
+function toDateStr(dt){
+  const y=dt.getFullYear(),m=String(dt.getMonth()+1).padStart(2,'0'),d=String(dt.getDate()).padStart(2,'0');
+  return `${y}-${m}-${d}`;
+}
+function fromDateStr(s){if(!s)return new Date();const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function addDaysStr(s,n){const dt=fromDateStr(s);dt.setDate(dt.getDate()+n);return toDateStr(dt)}
+function getDayKey(dt){return['DOMINGO','LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO'][dt.getDay()]}
+function getWeekMonday(dt){
+  const d=new Date(dt),day=d.getDay(),diff=d.getDate()-day+(day===0?-6:1);
+  return new Date(d.setDate(diff));
+}
+
+function getThreeDates(str){return[addDaysStr(str,-1),str,addDaysStr(str,1)]}
+function parseTime(s){if(!s)return null;const p=s.split('-');if(p.length<2)return null;
+  const[h1,m1]=p[0].split(':').map(Number);const[h2,m2]=p[1].split(':').map(Number);
+  return{start:h1*60+m1,end:h2*60+m2,s:p[0],e:p[1]}}
+function durStr(m){const h=Math.floor(m/60),mn=m%60;if(h&&mn)return h+'h '+mn+'m';if(h)return h+'h';return mn+'m'}
+function nowStr(){const d=new Date();return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')}
+
+function loadC(){
+  const s=localStorage.getItem('edu_horario_v6')||localStorage.getItem('edu_horario_v5')||localStorage.getItem('edu_horario_v4');
+  if(s){
+    try{
+      courses=JSON.parse(s);
+      courses.forEach(c=>{
+        if(typeof c.sal==='string'){const old=c.sal;c.sal={};if(old&&c.dias)c.dias.forEach(d=>c.sal[d]=old)}
+        if(!c.tipo)c.tipo='curso';
+        if(!c.hor)c.hor={};if(!c.sal)c.sal={};
+      });
+    }catch(e){courses=JSON.parse(JSON.stringify(INIT));saveC()}
+  }else{courses=JSON.parse(JSON.stringify(INIT));saveC()}
+}
+function saveC(){localStorage.setItem('edu_horario_v6',JSON.stringify(courses))}
+
+// ===== INIT =====
+function init(){
+  loadC();
+  selectedDateStr=toDateStr(new Date());
+  bindEvents();
+  updateNavAndHeader();
+  render();
+}
+
+function updateNavAndHeader(){
+  const dt=fromDateStr(selectedDateStr);
+  const mon=getWeekMonday(dt);
+  const sun=new Date(mon);sun.setDate(sun.getDate()+6);
+  const mNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  
+  let wTxt='';
+  if(mon.getMonth()===sun.getMonth()){
+    wTxt=`${mon.getDate()} — ${sun.getDate()} de ${mNames[mon.getMonth()]}, ${mon.getFullYear()}`;
+  }else{
+    wTxt=`${mon.getDate()} ${mNames[mon.getMonth()]} — ${sun.getDate()} ${mNames[sun.getMonth()]}, ${sun.getFullYear()}`;
+  }
+  document.getElementById('week-label').textContent=wTxt;
+  
+  const todayStr=toDateStr(new Date());
+  document.getElementById('btn-today').style.display=(selectedDateStr!==todayStr)?'inline-block':'none';
+
+  const nav=document.getElementById('day-nav');
+  const shortN=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  let html='';
+  for(let i=0;i<7;i++){
+    const curD=new Date(mon);curD.setDate(curD.getDate()+i);
+    const dStr=toDateStr(curD);
+    const isSel=(dStr===selectedDateStr);
+    const isToday=(dStr===todayStr);
+    let cls='dnav';if(isSel)cls+=' on';if(isToday)cls+=' today-mark';
+    html+=`<button class="${cls}" data-dt="${dStr}">
+      <span class="dn-num">${curD.getDate()}</span>
+      <span class="dn-name">${shortN[i]}</span>
+    </button>`;
+  }
+  nav.innerHTML=html;
+  nav.querySelectorAll('.dnav').forEach(b=>b.addEventListener('click',()=>{
+    selectedDateStr=b.dataset.dt;
+    updateNavAndHeader();
+    render();
+  }));
+  scrollNav();
+}
+
+function scrollNav(){
+  setTimeout(()=>{
+    const a=document.querySelector('.dnav.on');
+    if(a)a.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+  },50);
+}
+
+function bindEvents(){
+  document.querySelectorAll('.pill').forEach(p=>p.addEventListener('click',()=>{
+    document.querySelectorAll('.pill').forEach(x=>x.classList.remove('on'));
+    p.classList.add('on');curMod=p.dataset.m;render();
+  }));
+  
+  document.getElementById('btn-prev-w').addEventListener('click',()=>{
+    selectedDateStr=addDaysStr(selectedDateStr,-7);updateNavAndHeader();render();
+  });
+  document.getElementById('btn-next-w').addEventListener('click',()=>{
+    selectedDateStr=addDaysStr(selectedDateStr,7);updateNavAndHeader();render();
+  });
+  document.getElementById('btn-today').addEventListener('click',()=>{
+    selectedDateStr=toDateStr(new Date());updateNavAndHeader();render();
+  });
+
+  document.getElementById('fab').addEventListener('click',openAdd);
+  document.getElementById('mx-add').addEventListener('click',closeAdd);
+  document.getElementById('b-can').addEventListener('click',closeAdd);
+  document.getElementById('mo-add').addEventListener('click',e=>{if(e.target===e.currentTarget)closeAdd()});
+  
+  document.getElementById('mx-det').addEventListener('click',closeDet);
+  document.getElementById('mo-det').addEventListener('click',e=>{if(e.target===e.currentTarget)closeDet()});
+  document.getElementById('b-del').addEventListener('click',delC);
+  document.getElementById('b-edit').addEventListener('click',editC);
+  
+  document.getElementById('frm').addEventListener('submit',saveForm);
+  document.querySelectorAll('#dpk input').forEach(cb=>cb.addEventListener('change',updTS));
+  
+  // Type change in form
+  document.querySelectorAll('input[name="f-tipo"]').forEach(r=>r.addEventListener('change',onTypeChange));
+  document.getElementById('i-rep').addEventListener('change',onRepChange);
+  document.getElementById('btn-add-date').addEventListener('click',()=>addDateRow());
+  
+  // Salon edit
+  document.getElementById('se-cancel').addEventListener('click',closeSE);
+  document.getElementById('se-save').addEventListener('click',saveSE);
+  document.getElementById('se-over').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSE()});
+}
+
+// ===== FILTER & RENDER 3 DAYS =====
+function getItemsForDate(dStr){
+  const dt=fromDateStr(dStr);
+  const dayKey=getDayKey(dt);
+  
+  return courses.filter(c=>{
+    // Module filter
+    if(curMod!=='all' && c.mod && c.mod!=='-' && c.mod!==curMod)return false;
+    
+    if(!c.tipo || c.tipo==='curso'){
+      return c.dias && c.dias.includes(dayKey);
+    }
+    if(c.tipo==='evento'){
+      if(c.rep==='una_vez' || c.rep==='varias'){
+        return c.fechas && c.fechas.includes(dStr);
+      }
+      if(c.rep==='semanal'){
+        return c.dias && c.dias.includes(dayKey);
+      }
+    }
+    return false;
+  });
+}
+
+function render(){
+  const cont=document.getElementById('three-days');
+  const three=getThreeDates(selectedDateStr);
+  const todayStr=toDateStr(new Date());
+  const mNamesFull=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  let h='';
+
+  three.forEach((dStr,pi)=>{
+    const dt=fromDateStr(dStr);
+    const dayKey=getDayKey(dt);
+    const isToday=(dStr===todayStr);
+    const isCenter=(pi===1);
+    const items=getItemsForDate(dStr);
+    
+    // Sort by starting time
+    items.sort((a,b)=>{
+      const ka=(a.rep==='una_vez'||a.rep==='varias')?dStr:dayKey;
+      const kb=(b.rep==='una_vez'||b.rep==='varias')?dStr:dayKey;
+      const ta=parseTime(a.hor[ka]);const tb=parseTime(b.hor[kb]);
+      if(!ta)return 1;if(!tb)return-1;return ta.start-tb.start;
+    });
+
+    h+=`<div class="day-panel" data-pi="${pi}">`;
+    h+=`<div class="day-hdr"><h2>${DL[dayKey]}, ${dt.getDate()} de ${mNamesFull[dt.getMonth()]}</h2>`;
+    
+    const curCnt=items.filter(x=>!x.tipo||x.tipo==='curso').length;
+    const evCnt=items.filter(x=>x.tipo==='evento').length;
+    if(curCnt)h+=`<span class="dbdg cnt">${curCnt} curso${curCnt>1?'s':''}</span>`;
+    if(evCnt)h+=`<span class="dbdg evt">${evCnt} evento${evCnt>1?'s':''}</span>`;
+    if(isToday)h+=`<span class="dbdg today-b">Hoy</span>`;
+    h+=`</div>`;
+
+    if(isToday&&isCenter)h+=`<div class="now-bar"><div class="now-dot"></div><span class="now-txt">En tiempo real · ${nowStr()}</span></div>`;
+
+    if(!items.length){
+      h+=`<div class="no-cls"><span class="no-cls-i">${dayKey==='DOMINGO'?'☕️':'🏖️'}</span>`;
+      h+=`<div class="no-cls-t">Sin clases ni eventos hoy</div>`;
+      h+=`<div class="no-cls-s">Desliza o cambia de semana para ver más</div></div>`;
+    } else {
+      items.forEach(c=>h+=renderBlock(c,dStr,dayKey));
+      
+      const totalM=items.reduce((s,c)=>{
+        const k=(c.rep==='una_vez'||c.rep==='varias')?dStr:dayKey;
+        const t=parseTime(c.hor[k]);return s+(t?t.end-t.start:0)
+      },0);
+      const pr=items.filter(c=>c.moda==='PRESENCIAL').length;
+      const vi=items.filter(c=>c.moda==='VIRTUAL').length;
+      h+=`<div class="day-sum">`;
+      h+=`<div class="ds-i"><div class="ds-n">${items.length}</div><div class="ds-l">Ítems</div></div>`;
+      h+=`<div class="ds-i"><div class="ds-n">${durStr(totalM)}</div><div class="ds-l">Horas Tot.</div></div>`;
+      if(pr)h+=`<div class="ds-i"><div class="ds-n">${pr}</div><div class="ds-l">Presencial</div></div>`;
+      if(vi)h+=`<div class="ds-i"><div class="ds-n">${vi}</div><div class="ds-l">Virtual</div></div>`;
+      h+=`</div>`;
+    }
+    h+=`<div class="swipe-hint">← Desliza en pantalla para avanzar/retroceder de día →</div></div>`;
+  });
+
+  cont.innerHTML=h;
+  requestAnimationFrame(()=>{const ps=cont.querySelectorAll('.day-panel');if(ps[1])cont.scrollLeft=ps[1].offsetLeft});
+
+  let st;cont.onscroll=()=>{clearTimeout(st);st=setTimeout(()=>{
+    const pw=cont.clientWidth;const sp=cont.scrollLeft;const sn=Math.round(sp/pw);
+    if(sn!==1){
+      selectedDateStr=getThreeDates(selectedDateStr)[sn];
+      updateNavAndHeader();
+      render();
+    }
+  },150)};
+
+  cont.querySelectorAll('.cblock').forEach(b=>b.addEventListener('click',e=>{
+    if(e.target.closest('.salon-btn'))return;
+    openDet(b.dataset.id, selectedDateStr);
+  }));
+  cont.querySelectorAll('.salon-btn').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation();openSE(b.dataset.id,b.dataset.key,b.dataset.dayname);
+  }));
+}
+
+function renderBlock(c,dStr,dayKey){
+  const isEvt=(c.tipo==='evento');
+  const k=(isEvt && (c.rep==='una_vez'||c.rep==='varias'))?dStr:dayKey;
+  
+  const t=parseTime(c.hor[k]);
+  const col=gc(c.curso);
+  const dur=t?durStr(t.end-t.start):'';
+  const mCls=c.moda==='VIRTUAL'?'virt':'pres';
+  const mIco=c.moda==='VIRTUAL'?'🖥':'🏫';
+  const mTxt=c.moda==='VIRTUAL'?'Virtual':'Presencial';
+  const salon=(c.sal&&typeof c.sal==='object')?c.sal[k]||'':'';
+
+  let h=`<div class="cblock ${col} ${isEvt?'is-evento':''}" data-id="${c.id}"><div class="cb-in">`;
+  
+  // Top
+  h+=`<div class="cb-top">`;
+  if(t)h+=`<span class="cb-t">${t.s} — ${t.e}</span>`;
+  if(dur)h+=`<span class="cb-dur">${dur}</span>`;
+  if(!isEvt && c.mod && c.mod!=='-'){
+    h+=`<span class="cb-mod ${c.mod==='1'?'m1':'m2'}">Mód ${c.mod}</span>`;
+  } else if(isEvt){
+    h+=`<span class="cb-mod ev">📅 EVENTO</span>`;
+  }
+  h+=`</div>`;
+
+  // Tags
+  h+=`<div class="cb-tags">`;
+  h+=`<span class="cb-moda ${mCls}">${mIco} ${mTxt}</span>`;
+  if(isEvt && c.cat)h+=`<span class="cb-moda cat">${c.cat}</span>`;
+  h+=`</div>`;
+
+  // Name
+  h+=`<div class="cb-name">${c.curso}</div>`;
+
+  // Details
+  h+=`<div class="cb-dets">`;
+  if(c.sede && c.sede!=='-')h+=`<div class="cb-d"><span class="cb-d-i">📍</span>Sede: <span class="cb-d-v">${c.sede}</span></div>`;
+  if(!isEvt){
+    if(c.sec && c.sec!=='-')h+=`<div class="cb-d"><span class="cb-d-i">📋</span>Secc: <span class="cb-d-v">${c.sec}</span></div>`;
+    if(c.nrc && c.nrc!=='-')h+=`<div class="cb-d"><span class="cb-d-i">🔢</span>NRC: <span class="cb-d-v">${c.nrc}</span></div>`;
+    if(c.tur && c.tur!=='-')h+=`<div class="cb-d"><span class="cb-d-i">🕐</span>Turno: <span class="cb-d-v">${TL[c.tur]||c.tur}</span></div>`;
+    if(c.cic && c.cic!=='-')h+=`<div class="cb-d"><span class="cb-d-i">🎓</span>Ciclo: <span class="cb-d-v">${c.cic}</span></div>`;
+    if(c.hrs)h+=`<div class="cb-d"><span class="cb-d-i">⏱</span>Horas: <span class="cb-d-v">${c.hrs}h/sem</span></div>`;
+  }
+  if(c.doc)h+=`<div class="cb-d full"><span class="cb-d-i">👤</span>Docente/Resp: <span class="cb-d-v">${c.doc}</span></div>`;
+  if(c.not)h+=`<div class="cb-d full"><span class="cb-d-i">📝</span>Notas: <span class="cb-d-v">${c.not}</span></div>`;
+  h+=`</div>`;
+
+  // Salon row with quick edit
+  h+=`<div class="salon-row">`;
+  h+=`<div class="salon-text"><span class="cb-d-i">🏛</span>Ambiente: `;
+  if(salon)h+=`<span class="cb-d-v">${salon}</span>`;
+  else h+=`<span style="color:var(--tx4);font-style:italic">Sin asignar</span>`;
+  h+=`</div>`;
+  h+=`<button class="salon-btn" data-id="${c.id}" data-key="${k}" data-dayname="${DL[dayKey]||dStr}">✏️ ${salon?'Editar':'Agregar'}</button>`;
+  h+=`</div>`;
+
+  h+=`</div></div>`;
+  return h;
+}
+
+// ===== SALON QUICK EDIT =====
+function openSE(id,k,dayName){
+  salonEditId=id;salonEditKey=k;
+  const c=courses.find(x=>x.id===id);if(!c)return;
+  document.getElementById('se-title').textContent='Salón / Ambiente';
+  document.getElementById('se-sub').textContent=c.curso+' — '+(dayName||k);
+  const cur=(c.sal&&typeof c.sal==='object')?c.sal[k]||'':'';
+  document.getElementById('se-input').value=cur;
+  document.getElementById('se-over').classList.add('on');
+  setTimeout(()=>document.getElementById('se-input').focus(),100);
+}
+function closeSE(){document.getElementById('se-over').classList.remove('on');salonEditId=null;salonEditKey=null}
+function saveSE(){
+  if(!salonEditId||!salonEditKey)return;
+  const c=courses.find(x=>x.id===salonEditId);if(!c)return;
+  if(!c.sal||typeof c.sal!=='object')c.sal={};
+  c.sal[salonEditKey]=document.getElementById('se-input').value.trim();
+  saveC();closeSE();render();toast('🏛 Ambiente actualizado');
+}
+
+// ===== FORM HANDLING (COURSE VS EVENT) =====
+function onTypeChange(){
+  const t=document.querySelector('input[name="f-tipo"]:checked').value;
+  if(t==='curso'){
+    document.getElementById('lbl-nombre').textContent='Nombre del Curso *';
+    document.getElementById('i-cur').placeholder='Ej: Contabilidad Gerencial';
+    document.getElementById('sec-cur').style.display='block';
+    document.getElementById('sec-evt').style.display='none';
+    document.getElementById('sec-dias').style.display='block';
+    document.getElementById('sec-fechas').style.display='none';
+  } else {
+    document.getElementById('lbl-nombre').textContent='Nombre del Evento / Actividad *';
+    document.getElementById('i-cur').placeholder='Ej: Examen Parcial / Taller';
+    document.getElementById('sec-cur').style.display='none';
+    document.getElementById('sec-evt').style.display='block';
+    onRepChange();
+  }
+}
+
+function onRepChange(){
+  if(document.querySelector('input[name="f-tipo"]:checked').value==='curso')return;
+  const rep=document.getElementById('i-rep').value;
+  const secDias=document.getElementById('sec-dias');
+  const secFechas=document.getElementById('sec-fechas');
+  const btnAdd=document.getElementById('btn-add-date');
+  
+  if(rep==='semanal'){
+    secDias.style.display='block';secFechas.style.display='none';
+  } else {
+    secDias.style.display='none';secFechas.style.display='block';
+    btnAdd.style.display=(rep==='varias')?'block':'none';
+    const rows=document.getElementById('date-rows');
+    if(rows.children.length===0)addDateRow(selectedDateStr,'10:00','12:00');
+    if(rep==='una_vez' && rows.children.length>1){
+      while(rows.children.length>1)rows.removeChild(rows.lastChild);
+    }
+  }
+}
+
+function addDateRow(dVal='',sVal='10:00',eVal='12:00'){
+  const con=document.getElementById('date-rows');
+  const div=document.createElement('div');div.className='tsg';
+  const idx=con.children.length+1;
+  div.innerHTML=`<div class="tst"><span>📍 Fecha #${idx}</span>${con.children.length>0?'<button type="button" class="del-row-btn" onclick="this.parentElement.parentElement.remove()">✕ Eliminar</button>':''}</div>
+    <div class="tsr" style="margin-bottom:6px"><input type="date" class="f-date" value="${dVal||selectedDateStr}" required></div>
+    <div class="tsr"><input type="time" class="f-start" value="${sVal}"><span>a</span><input type="time" class="f-end" value="${eVal}"></div>`;
+  con.appendChild(div);
+}
+
+function updTS(){
+  const con=document.getElementById('tsc');
+  const chk=Array.from(document.querySelectorAll('#dpk input:checked'));
+  if(!chk.length){con.innerHTML='';return}
+  con.innerHTML=chk.map(cb=>`<div class="tsg"><div class="tst">⏰ ${DL[cb.value]||cb.value}</div><div class="tsr"><input type="time" class="ts" data-d="${cb.value}" value="07:00"><span>a</span><input type="time" class="te" data-d="${cb.value}" value="10:45"></div></div>`).join('');
+}
+
+function openAdd(){
+  editId=null;document.getElementById('frm-title').textContent='➕ Agregar Ítem';
+  document.getElementById('frm').reset();
+  document.getElementById('tsc').innerHTML='';
+  document.getElementById('date-rows').innerHTML='';
+  document.querySelector('input[name="f-tipo"][value="curso"]').checked=true;
+  onTypeChange();
+  document.getElementById('mo-add').classList.add('on');document.body.style.overflow='hidden';
+}
+function closeAdd(){document.getElementById('mo-add').classList.remove('on');document.body.style.overflow='';editId=null}
+
+function saveForm(e){
+  e.preventDefault();
+  const tipo=document.querySelector('input[name="f-tipo"]:checked').value;
+  const cur=document.getElementById('i-cur').value.trim().toUpperCase();
+  const sede=document.getElementById('i-sed').value;
+  const moda=document.getElementById('i-moda').value;
+  const doc=document.getElementById('i-doc').value.trim();
+  const not=document.getElementById('i-not').value.trim();
+
+  let data = {id: editId || ('u_'+Date.now()), tipo, curso: cur, sede, moda, doc, not, sal: {}};
+
+  if(editId){
+    const old=courses.find(x=>x.id===editId);
+    if(old && old.sal) data.sal=JSON.parse(JSON.stringify(old.sal));
+  }
+
+  if(tipo==='curso'){
+    data.sec=document.getElementById('i-sec').value.trim()||'-';
+    data.mod=document.getElementById('i-mod').value;
+    data.tur=document.getElementById('i-tur').value;
+    data.cic=document.getElementById('i-cic').value.trim()||'-';
+    data.nrc=document.getElementById('i-nrc').value.trim()||'-';
+    data.hrs=parseInt(document.getElementById('i-hrs').value)||0;
+    
+    const dias=Array.from(document.querySelectorAll('#dpk input:checked')).map(x=>x.value);
+    if(!dias.length){toast('⚠️ Selecciona al menos un día');return}
+    data.dias=dias;
+    data.hor={};dias.forEach(d=>{
+      const s=document.querySelector(`.ts[data-d="${d}"]`),en=document.querySelector(`.te[data-d="${d}"]`);
+      if(s&&en)data.hor[d]=s.value+'-'+en.value;
+    });
+  } else {
+    data.cat=document.getElementById('i-cat').value;
+    data.rep=document.getElementById('i-rep').value;
+    
+    if(data.rep==='semanal'){
+      const dias=Array.from(document.querySelectorAll('#dpk input:checked')).map(x=>x.value);
+      if(!dias.length){toast('⚠️ Selecciona al menos un día');return}
+      data.dias=dias;
+      data.hor={};dias.forEach(d=>{
+        const s=document.querySelector(`.ts[data-d="${d}"]`),en=document.querySelector(`.te[data-d="${d}"]`);
+        if(s&&en)data.hor[d]=s.value+'-'+en.value;
+      });
+    } else {
+      const rows=document.querySelectorAll('#date-rows .tsg');
+      if(!rows.length){toast('⚠️ Agrega al menos una fecha');return}
+      data.fechas=[];data.hor={};
+      rows.forEach(r=>{
+        const dt=r.querySelector('.f-date').value;
+        const st=r.querySelector('.f-start').value, et=r.querySelector('.f-end').value;
+        if(dt){
+          data.fechas.push(dt);
+          data.hor[dt]=st+'-'+et;
+        }
+      });
+    }
+  }
+
+  if(editId){
+    const i=courses.findIndex(x=>x.id===editId);
+    if(i!==-1)courses[i]=data;
+    toast('✅ Ítem actualizado');
+  } else {
+    courses.push(data);
+    toast('✅ Ítem agregado');
+  }
+  saveC();closeAdd();render();
+}
+
+function editC(){
+  if(!selId)return;const c=courses.find(x=>x.id===selId);if(!c)return;
+  closeDet();
+  editId=c.id;
+  document.getElementById('frm-title').textContent='✏️ Editar Ítem';
+  
+  const tipo=c.tipo||'curso';
+  document.querySelector(`input[name="f-tipo"][value="${tipo}"]`).checked=true;
+  onTypeChange();
+  
+  document.getElementById('i-cur').value=c.curso;
+  document.getElementById('i-sed').value=c.sede||'AQP';
+  document.getElementById('i-moda').value=c.moda||'PRESENCIAL';
+  document.getElementById('i-doc').value=c.doc||'';
+  document.getElementById('i-not').value=c.not||'';
+
+  if(tipo==='curso'){
+    document.getElementById('i-sec').value=c.sec&&c.sec!=='-'?c.sec:'';
+    document.getElementById('i-mod').value=c.mod||'1';
+    document.getElementById('i-tur').value=c.tur||'M';
+    document.getElementById('i-cic').value=c.cic&&c.cic!=='-'?c.cic:'';
+    document.getElementById('i-nrc').value=c.nrc&&c.nrc!=='-'?c.nrc:'';
+    document.getElementById('i-hrs').value=c.hrs||'';
+    
+    document.querySelectorAll('#dpk input').forEach(cb=>cb.checked=c.dias.includes(cb.value));
+    const con=document.getElementById('tsc');
+    con.innerHTML=(c.dias||[]).map(d=>{
+      const parts=(c.hor[d]||'07:00-10:45').split('-');
+      return `<div class="tsg"><div class="tst">⏰ ${DL[d]||d}</div><div class="tsr"><input type="time" class="ts" data-d="${d}" value="${parts[0]}"><span>a</span><input type="time" class="te" data-d="${d}" value="${parts[1]}"></div></div>`;
+    }).join('');
+  } else {
+    document.getElementById('i-cat').value=c.cat||'📝 Examen / Práctica';
+    document.getElementById('i-rep').value=c.rep||'una_vez';
+    onRepChange();
+    
+    if(c.rep==='semanal'){
+      document.querySelectorAll('#dpk input').forEach(cb=>cb.checked=c.dias.includes(cb.value));
+      const con=document.getElementById('tsc');
+      con.innerHTML=(c.dias||[]).map(d=>{
+        const parts=(c.hor[d]||'10:00-12:00').split('-');
+        return `<div class="tsg"><div class="tst">⏰ ${DL[d]||d}</div><div class="tsr"><input type="time" class="ts" data-d="${d}" value="${parts[0]}"><span>a</span><input type="time" class="te" data-d="${d}" value="${parts[1]}"></div></div>`;
+      }).join('');
+    } else {
+      const con=document.getElementById('date-rows');con.innerHTML='';
+      (c.fechas||[selectedDateStr]).forEach(dt=>{
+        const parts=(c.hor[dt]||'10:00-12:00').split('-');
+        addDateRow(dt, parts[0], parts[1]);
+      });
+    }
+  }
+  document.getElementById('mo-add').classList.add('on');document.body.style.overflow='hidden';
+}
+
+function openDet(id, curDtStr){
+  selId=id;const c=courses.find(x=>x.id===id);if(!c)return;
+  const isEvt=(c.tipo==='evento');
+  document.getElementById('dt-t').textContent=c.curso;
+  
+  let rows=[
+    ['Tipo', isEvt ? '📅 Evento / Examen' : '📚 Curso Regular'],
+    ['Sede / Lugar', c.sede], ['Modalidad', c.moda]
+  ];
+
+  if(!isEvt){
+    if(c.sec && c.sec!=='-')rows.push(['Sección',c.sec]);
+    if(c.mod && c.mod!=='-')rows.push(['Módulo','Módulo '+c.mod]);
+    if(c.nrc && c.nrc!=='-')rows.push(['NRC',c.nrc]);
+    if(c.tur && c.tur!=='-')rows.push(['Turno',TL[c.tur]||c.tur]);
+    if(c.cic && c.cic!=='-')rows.push(['Ciclo',c.cic]);
+    if(c.hrs)rows.push(['Horas/Sem',c.hrs+'h/sem']);
+    rows.push(['Días / Horarios',(c.dias||[]).map(d=>(DL[d]||d)+(c.hor[d]?' · '+c.hor[d]:'')).join('<br>')]);
+  } else {
+    if(c.cat)rows.push(['Categoría', c.cat]);
+    if(c.rep==='semanal'){
+      rows.push(['Repetición', 'Todas las semanas']);
+      rows.push(['Horario', (c.dias||[]).map(d=>(DL[d]||d)+(c.hor[d]?' · '+c.hor[d]:'')).join('<br>')]);
+    } else {
+      rows.push(['Fechas', (c.fechas||[]).map(dt=>{
+        const t=c.hor[dt]||'';const p=fromDateStr(dt);
+        return `${p.getDate()}/${p.getMonth()+1}/${p.getFullYear()} (${t})`;
+      }).join('<br>')]);
+    }
+  }
+
+  // Show assigned salons/places
+  const salList = Object.keys(c.sal||{}).map(k=>{
+    const s=c.sal[k];if(!s)return null;
+    if(k.includes('-')){const d=fromDateStr(k);return `${d.getDate()}/${d.getMonth()+1}: ${s}`}
+    return `${DS[k]||k}: ${s}`;
+  }).filter(Boolean);
+  if(salList.length)rows.push(['Ambientes', salList.join('<br>')]);
+  
+  if(c.doc)rows.push(['Responsable',c.doc]);
+  if(c.not)rows.push(['Notas',c.not]);
+
+  document.getElementById('dt-b').innerHTML=rows.map(r=>`<div class="drow"><span class="dlb">${r[0]}</span><span class="dvl">${r[1]}</span></div>`).join('');
+  document.getElementById('mo-det').classList.add('on');document.body.style.overflow='hidden';
+}
+function closeDet(){document.getElementById('mo-det').classList.remove('on');document.body.style.overflow='';selId=null}
+
+function delC(){
+  if(!selId)return;const c=courses.find(x=>x.id===selId);if(!c)return;
+  if(!confirm('¿Eliminar "'+c.curso+'"?'))return;
+  courses=courses.filter(x=>x.id!==selId);saveC();closeDet();render();toast('🗑 Ítem eliminado');
+}
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500)}
+
+document.addEventListener('DOMContentLoaded',init);
+})();
+</script>
+</body>
+</html>
