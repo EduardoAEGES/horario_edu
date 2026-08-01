@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mi Horario">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#714B67">
 <title>Mi Horario y Eventos - Eduardo | Odoo Style</title>
+<link rel="icon" id="app-favicon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='120' fill='%23714B67'/><circle cx='380' cy='140' r='75' fill='%2300A09D'/><text x='256' y='320' font-size='260' text-anchor='middle' fill='white'>📚</text></svg>">
+<link rel="apple-touch-icon" id="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='120' fill='%23714B67'/><circle cx='380' cy='140' r='75' fill='%2300A09D'/><text x='256' y='320' font-size='260' text-anchor='middle' fill='white'>📚</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -515,9 +522,44 @@ function loadC(){
 }
 function saveC(){localStorage.setItem('edu_horario_v6',JSON.stringify(courses))}
 
-// ===== INIT =====
+// ===== INIT & PWA ICON =====
+function setupAppIconAndManifest(){
+  try{
+    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;
+    const ctx=canvas.getContext('2d');
+    const grad=ctx.createLinearGradient(0,0,512,512);
+    grad.addColorStop(0,'#714B67');grad.addColorStop(1,'#51364A');
+    ctx.fillStyle=grad;
+    ctx.beginPath();
+    if(ctx.roundRect){ctx.roundRect(0,0,512,512,110);ctx.fill();}else{ctx.fillRect(0,0,512,512);}
+    ctx.fillStyle='#00A09D';ctx.beginPath();ctx.arc(370,140,70,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#FFFFFF';ctx.font='240px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('📚',256,270);
+    
+    const pngUrl=canvas.toDataURL('image/png');
+    const tIcon=document.getElementById('apple-touch-icon');if(tIcon)tIcon.href=pngUrl;
+    const fIcon=document.getElementById('app-favicon');if(fIcon)fIcon.href=pngUrl;
+    
+    const manifest={
+      name:"Horario y Eventos - Eduardo",short_name:"Mi Horario",
+      description:"Agenda, Clases y Eventos - Eduardo",
+      start_url:window.location.href,display:"standalone",
+      background_color:"#F8F9FA",theme_color:"#714B67",
+      icons:[
+        {src:pngUrl,sizes:"512x512",type:"image/png",purpose:"any maskable"},
+        {src:pngUrl,sizes:"192x192",type:"image/png",purpose:"any maskable"}
+      ]
+    };
+    const mBlob=new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'});
+    let linkM=document.getElementById('app-manifest');
+    if(!linkM){linkM=document.createElement('link');linkM.rel='manifest';linkM.id='app-manifest';document.head.appendChild(linkM);}
+    linkM.href=URL.createObjectURL(mBlob);
+  }catch(e){console.log('Icon generation fallback to default SVG:',e)}
+}
+
 function init(){
   loadC();
+  setupAppIconAndManifest();
   selectedDateStr=toDateStr(new Date());
   bindEvents();
   updateNavAndHeader();
