@@ -143,6 +143,60 @@ body{font-family:var(--ff);background:var(--bg);color:var(--tx);min-height:100vh
 }
 .water-glass.full{opacity:1;filter:grayscale(0%);background:#E8F8F5;border-color:#16A085;transform:scale(1.08)}
 
+/* ===== PLAN EN CASA: selector de nivel, bloques fijos y fichas ===== */
+.lvl-switch{display:flex;gap:8px;margin-bottom:14px}
+.lvl-btn{flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;
+  background:var(--bg3);border:1.5px solid var(--brd);color:var(--tx2);cursor:pointer;
+  transition:all var(--tr);text-align:left;font-family:var(--ff);-webkit-tap-highlight-color:transparent}
+.lvl-btn:active{transform:scale(.98)}
+.lvl-btn.on{background:var(--pri);color:#fff;border-color:var(--pri-d);box-shadow:var(--sh2)}
+.lvl-lbl{font-size:.8rem;font-weight:900}
+.lvl-sub{font-size:.63rem;font-weight:600;opacity:.8}
+
+.plan-banner{background:linear-gradient(135deg,#0E6251 0%,#117864 100%);color:#fff;border-radius:14px;
+  padding:14px 16px;margin-bottom:16px;box-shadow:var(--sh2)}
+.plan-banner.alt{background:linear-gradient(135deg,#7E5109 0%,#CA6F1E 100%)}
+.pb-title{font-size:.88rem;font-weight:900;margin-bottom:6px}
+.pb-txt{font-size:.74rem;font-weight:600;line-height:1.5;opacity:.94}
+.pb-weeks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+@media(min-width:700px){.pb-weeks{grid-template-columns:repeat(4,1fr)}}
+.pb-week{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:10px;
+  padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:.66rem;font-weight:600;line-height:1.35}
+.pb-week b{font-size:.72rem;font-weight:900}
+.pb-week-v{color:#7FE7D4;font-weight:900;font-size:.7rem}
+
+.fix-card{background:#fff;border-radius:14px;border:1.5px solid var(--brd);overflow:hidden;
+  margin-bottom:12px;box-shadow:var(--sh)}
+.fix-hdr{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border:none;
+  cursor:pointer;font-family:var(--ff);text-align:left;-webkit-tap-highlight-color:transparent}
+.fix-ico{font-size:1.2rem}
+.fix-txt{flex:1;display:flex;flex-direction:column;gap:1px}
+.fix-txt b{font-size:.82rem;font-weight:900;letter-spacing:.02em}
+.fix-txt span{font-size:.68rem;font-weight:600;opacity:.85}
+.fix-arrow{font-size:.7rem;font-weight:900;opacity:.7}
+.fix-body{padding:10px 14px 14px;display:flex;flex-direction:column;gap:6px}
+
+.gcard-focus{font-size:.75rem;font-weight:700;font-style:italic;line-height:1.4;opacity:.9;margin-bottom:-4px}
+.day-prog{background:rgba(0,0,0,.08);border-radius:8px;height:6px;overflow:hidden;margin:2px 0 4px}
+.day-prog-bar{height:100%;border-radius:8px;transition:width .35s ease}
+
+.ex-row{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:10px;
+  background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.06);cursor:pointer;transition:all .15s ease}
+.ex-row:hover{background:#fff;border-color:rgba(0,0,0,.12)}
+.ex-row.checked{background:#EBF9F9;border-color:var(--acc);opacity:.72}
+.ex-row.checked .ex-name{text-decoration:line-through}
+.ex-row input[type="checkbox"]{width:17px;height:17px;accent-color:var(--acc);cursor:pointer;margin-top:1px;flex-shrink:0}
+.ex-main{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.ex-name{font-size:.79rem;font-weight:800;line-height:1.3;color:var(--tx)}
+.ex-tip{font-size:.68rem;font-weight:600;color:var(--tx2);line-height:1.4}
+.ex-ref{font-size:.62rem;font-weight:800;color:var(--pri);background:var(--pri-l);
+  padding:2px 7px;border-radius:8px;align-self:flex-start;margin-top:1px}
+.ex-dose{font-size:.66rem;font-weight:900;color:var(--tx2);background:rgba(0,0,0,.05);
+  padding:4px 8px;border-radius:8px;white-space:nowrap;flex-shrink:0;align-self:flex-start;text-align:right;max-width:112px}
+
+.src-note{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--warn-l);
+  border:1px solid var(--warn);color:#6b5200;font-size:.72rem;font-weight:600;line-height:1.55}
+
 /* SUB-NAV */
 .gym-subnav{display:flex;gap:8px;margin-bottom:18px;overflow-x:auto;padding-bottom:2px}
 .gym-sub-btn{
@@ -501,7 +555,7 @@ textarea{resize:vertical;min-height:48px}
 <div class="view-bar">
   <button class="v-btn on" id="btn-view-day">📆 Día (Hoy / Selección)</button>
   <button class="v-btn" id="btn-view-week">📊 Horario Semanal Resumido</button>
-  <button class="v-btn" id="btn-view-gym">💪 Rutina & Disciplina</button>
+  <button class="v-btn" id="btn-view-gym">💪 Rutina en casa & Disciplina</button>
 </div>
 
 <!-- WEEK CONTROL BAR -->
@@ -1634,83 +1688,377 @@ function calcTotalDisciplineStats(){
   return { streak: Math.max(0, streak), points: Math.max(0, totalPoints) };
 }
 
-const GYM_PLANS = [
-  { id: 'LUNES', name: 'LUNES', title: 'Pecho - Hombros - Tríceps - Abdomen', bg: '#A93226', lightBg: '#FDEDEC', text: '#78281F',
-    groups: [
-      { name: 'PECHO', items: ['Press banca · 4 x 8-10', 'Press inclinado · 4 x 10', 'Aperturas · 3 x 12'] },
-      { name: 'HOMBROS', items: ['Press militar · 4 x 10', 'Elevaciones laterales · 3 x 15'] },
-      { name: 'TRÍCEPS', items: ['Jalón cuerda · 4 x 12', 'Extensión sobre cabeza · 3 x 12', 'Fondos · 3 al fallo'] },
-      { name: 'ABDOMEN', items: ['Crunch · 3 x 20', 'Elevaciones de piernas · 3 x 15', 'Plancha · 3 x 60 seg'] }
-    ]
-  },
-  { id: 'MARTES', name: 'MARTES', title: 'Espalda - Bíceps', bg: '#2471A3', lightBg: '#EBF5FB', text: '#1B4F72',
-    groups: [
-      { name: 'ESPALDA & BÍCEPS', items: ['Dominadas o jalón · 4 x 10', 'Remo con barra · 4 x 10', 'Remo sentado · 3 x 12', 'Pullover · 3 x 12', 'Curl barra · 4 x 10', 'Curl alternado · 3 x 12', 'Curl martillo · 3 x 12'] }
-    ]
-  },
-  { id: 'MIERCOLES', name: 'MIÉRCOLES', title: 'Piernas (Cuádriceps) - Glúteos - Pantorrillas', bg: '#229954', lightBg: '#EAFAEA', text: '#145A32',
-    groups: [
-      { name: 'CUÁDRICEPS', items: ['Sentadilla · 4 x 8-10', 'Prensa · 4 x 12', 'Zancadas · 3 x 12 c/u', 'Extensión cuádriceps · 3 x 15'] },
-      { name: 'GLÚTEOS', items: ['Hip Thrust · 4 x 10', 'Patada glúteo · 3 x 15'] },
-      { name: 'PANTORRILLAS', items: ['Elevaciones · 5 x 20'] }
-    ]
-  },
-  { id: 'JUEVES', name: 'JUEVES', title: 'Empuje (variación) + Abdomen', bg: '#CA6F1E', lightBg: '#FEF5E7', text: '#7E5109',
-    groups: [
-      { name: 'EMPUJE VARIACIÓN', items: ['Press inclinado mancuerna · 4 x 10', 'Press declinado · 3 x 10', 'Cruce en polea · 3 x 15', 'Press Arnold · 4 x 10', 'Elevaciones posteriores · 3 x 15', 'Press francés · 4 x 10', 'Extensión tríceps · 3 x 12'] },
-      { name: 'ABDOMEN', items: ['Crunch bicicleta · 3 x 20', 'Plancha lateral · 3 x 45 seg', 'Mountain climbers · 3 x 30 seg'] }
-    ]
-  },
-  { id: 'VIERNES', name: 'VIERNES', title: 'Espalda - Bíceps (variación)', bg: '#1A5276', lightBg: '#EAF2F8', text: '#154360',
-    groups: [
-      { name: 'ESPALDA & BÍCEPS VARIACIÓN', items: ['Peso muerto · 4 x 8', 'Jalón cerrado · 4 x 10', 'Remo T · 3 x 10', 'Face Pull · 3 x 15', 'Curl predicador · 4 x 10', 'Curl concentrado · 3 x 12', 'Martillo · 3 x 12'] }
-    ]
-  },
-  { id: 'SABADO', name: 'SÁBADO', title: 'Femorales - Glúteos - Pantorrillas', bg: '#117864', lightBg: '#E8F8F5', text: '#0E6251',
-    groups: [
-      { name: 'FEMORALES, GLÚTEOS & PANTORRILLAS', items: ['Peso muerto romano · 4 x 10', 'Curl femoral · 4 x 12', 'Sentadilla búlgara · 3 x 10', 'Hip Thrust pesado · 4 x 8', 'Abducción de cadera · 3 x 20', 'Pantorrillas · 5 x 20'] }
-    ]
-  },
-  { id: 'DOMINGO', name: 'DOMINGO', title: 'Descanso activo', bg: '#7D3C98', lightBg: '#F4ECF7', text: '#512E5F',
-    groups: [
-      { name: 'DESCANSO Y RECUPERACIÓN', items: ['Caminata · 30 minutos', 'Movilidad', 'Estiramientos', 'Foam roller (si tienes)'] }
-    ], note: 'Aprovecha para tomar masajes y relax cada 15 días.'
-  },
-  { id: 'CASA', name: '🏠 ENTRENAMIENTO EN CASA', title: 'Cuando no puedas ir al gimnasio · 🕒 30-40 min', bg: '#16A085', lightBg: '#E8F8F5', text: '#117A65',
-    groups: [
-      { name: 'RUTINA ALTERNATIVA', items: ['Sentadilla con barra · 4 x 12', 'Peso muerto con barra · 4 x 10', 'Press de pecho en piso c/mancuernas · 4 x 12', 'Remo con barra · 4 x 10', 'Press militar con mancuernas · 3 x 12', 'Curl de bíceps · 3 x 12', 'Extensión de tríceps · 3 x 12', 'Plancha · 3 x 1 min'] }
-    ], note: 'Con mancuernas de 8 kg, barra regulable y colchoneta.'
-  }
+/* ===========================================================================
+   PLAN DE ENTRENAMIENTO EN CASA — ED
+   Material: 2 mancuernas de 8 kg · barra regulable · colchoneta · silla
+   Las referencias "Pág. N" apuntan a EJERCICIOS_CON_MANCUERNAS.pdf
+   (carpeta ENTRENAMIENTO), que tiene los dibujos de cada movimiento.
+   =========================================================================== */
+
+let gymLevel = localStorage.getItem('edu_gym_level') || 'basico';
+let showWarmup = false;
+let showStretch = false;
+
+const GYM_LEVELS = {
+  basico:   { lbl: '🌱 Mes 1 · Básico',  sub: 'Solo 12 ejercicios · 4 por sesión' },
+  completo: { lbl: '🔥 Plan completo',   sub: '6-7 ejercicios por sesión · desde el mes 2' }
+};
+
+const WARMUP = {
+  title: 'CALENTAMIENTO',
+  subtitle: '10 min · igual todos los días · nunca lo saltes',
+  color: '#E67E22', bg: '#FEF5E7', text: '#7E5109', icon: '🔥',
+  items: [
+    { t: 'Círculos de brazos y hombros', d: '1 x 15 por dirección', tip: 'De pie, brazos estirados. Despierta la articulación del hombro.' },
+    { t: 'Dislocaciones con la barra vacía', d: '2 x 12', tip: 'Agarre MUY ancho. Pasa la barra de delante a detrás con los brazos estirados. Es el mejor ejercicio contra tu joroba.' },
+    { t: 'Gato-camello en la colchoneta', d: '1 x 12', tip: 'A cuatro patas. Arquea y redondea la espalda despacio, vértebra por vértebra.' },
+    { t: 'Extensión torácica sobre la silla', d: '2 x 8', tip: 'Apoya la espalda alta en el borde del respaldo y ábrete hacia atrás.' },
+    { t: 'Sentadilla profunda sostenida', d: '1 x 60 s', tip: 'Baja del todo, agárrate a la silla si hace falta, y respira ahí abajo.' }
+  ]
+};
+
+const STRETCH = {
+  title: 'ESTIRAMIENTOS',
+  subtitle: '10 min · al terminar, con el músculo caliente',
+  color: '#5B7ECF', bg: '#EEF1FA', text: '#2E4270', icon: '🧘',
+  items: [
+    { t: 'Pectoral en el marco de la puerta', d: '2 x 30 s por lado', tip: 'El más importante de todos para tu postura. Hazlo aunque no entrenes.' },
+    { t: 'Flexor de cadera (zancada arrodillada)', d: '2 x 30 s por lado', tip: 'Clave si pasas muchas horas sentado.' },
+    { t: 'Isquiotibiales sentado', d: '2 x 30 s', tip: 'Espalda recta, dóblate desde la cadera, no desde la espalda.' },
+    { t: 'Cuádriceps de pie', d: '2 x 30 s por lado', tip: 'Apóyate en la silla para no perder el equilibrio.' },
+    { t: 'Glúteo (figura 4 tumbado)', d: '2 x 30 s por lado', tip: 'Tumbado, cruza el tobillo sobre la rodilla contraria.' },
+    { t: 'Dorsal ancho', d: '2 x 30 s por lado', tip: 'De rodillas, manos en la silla, deja caer el pecho hacia el suelo.' }
+  ]
+};
+
+/* ---------------------- MES 1 · VERSIÓN BÁSICA ---------------------- */
+const EJ_A_BAS = [
+  { t: 'Flexiones', d: '3 x 8-12 · 90 s',
+    tip: 'Si no te salen en el suelo, apoya las manos en la silla: es la misma flexión, más fácil. Cuerpo en línea recta de la cabeza a los talones.',
+    ref: 'Sin peso' },
+  { t: 'Press de pecho con mancuernas, tumbado en el suelo', d: '3 x 10-12 · 90 s',
+    tip: 'Tumbado en la colchoneta con las rodillas dobladas. Baja hasta que los codos rocen el suelo, pausa 1 s y sube. El suelo te frena y protege el hombro.',
+    ref: 'Pág. 4' },
+  { t: 'Press de hombros de pie con mancuernas', d: '3 x 10-12 · 90 s',
+    tip: 'Aprieta glúteos y abdomen para no arquear la lumbar. Sube sin bloquear del todo el codo.',
+    ref: 'Pág. 8' },
+  { t: 'Extensión de tríceps sobre la cabeza', d: '3 x 12-15 · 60 s',
+    tip: 'Una sola mancuerna sujeta con las dos manos, detrás de la cabeza. Los codos apuntan al techo y no se mueven de sitio.',
+    ref: 'Pág. 19' }
+];
+const EJ_B_BAS = [
+  { t: 'Remo inclinado con barra', d: '3 x 10-12 · 90 s',
+    tip: 'Tronco inclinado a 45°, espalda RECTA como una tabla. Lleva la barra al ombligo juntando los omóplatos. Tira con los codos, no con las manos.',
+    ref: 'Pág. 22' },
+  { t: 'Remo a una mano con mancuerna', d: '3 x 10-12 por lado · 60 s',
+    tip: 'Una rodilla y una mano en la silla, la otra mano con la mancuerna colgando. Sube el codo pegado al costado y aguanta 1 s arriba.',
+    ref: 'Pág. 22' },
+  { t: 'Vuelo posterior (deltoide posterior)', d: '3 x 15 · 45 s',
+    tip: 'Sentado en el borde de la silla, tronco inclinado hacia las rodillas. Abre los brazos con muy poco peso. Pequeño ejercicio, gran efecto en la postura.',
+    ref: 'Pág. 10' },
+  { t: 'Curl de bíceps con mancuernas', d: '3 x 12 · 45 s',
+    tip: 'Brazos pegados al cuerpo. Si necesitas balancearte para subir, el peso es excesivo.',
+    ref: 'Pág. 14' }
+];
+const EJ_C_BAS = [
+  { t: 'Sentadilla goblet', d: '3 x 12-15 · 90 s',
+    tip: 'Una mancuerna contra el pecho con las dos manos. Baja en 3 segundos con los talones en el suelo y las rodillas abiertas. Sube en 1 segundo.',
+    ref: 'Evalufit, pág. 2' },
+  { t: 'Zancada estática con mancuernas', d: '3 x 10 por pierna · 60 s',
+    tip: 'Un pie delante y otro detrás, fijos. Baja recto hasta que la rodilla trasera casi toque el suelo. Haz las 10 de una pierna y luego cambia.',
+    ref: 'Pág. 25' },
+  { t: 'Peso muerto rumano con mancuernas', d: '3 x 12 · 90 s',
+    tip: 'Empuja la cadera hacia atrás y baja las mancuernas rozando la pierna. La espalda NO se dobla. Debes notar tirar detrás del muslo.',
+    ref: 'Pág. 23' },
+  { t: 'Elevación de gemelos', d: '3 x 20 · 45 s',
+    tip: 'Sube sobre las puntas todo lo que puedas, pausa 1 s arriba, baja despacio.',
+    ref: 'Pág. 27' }
 ];
 
+const PLANS_BASICO = [
+  { id: 'LUNES', name: 'LUNES · DÍA A', title: 'Empuje — Pecho, hombro y tríceps',
+    bg: '#A93226', lightBg: '#FDEDEC', text: '#78281F',
+    focus: 'Es la parte que más va a cambiar tu silueta de frente.',
+    groups: [
+      { name: 'LOS 4 EJERCICIOS', items: EJ_A_BAS },
+      { name: 'ABDOMEN (8 min)', items: [{ t: 'Plancha frontal', d: '3 x 20-40 s · 45 s', tip: 'Antebrazos y puntas de los pies. Aprieta glúteos y no dejes caer la cadera. Si tiembla, está funcionando.', ref: '' }] }
+    ],
+    note: 'Deja siempre 3 repeticiones en el tanque. Este mes no se llega al fallo.' },
+
+  { id: 'MARTES', name: 'MARTES · DÍA B', title: 'Tirón — Espalda y bíceps',
+    bg: '#2471A3', lightBg: '#EBF5FB', text: '#1B4F72',
+    focus: 'Tu día contra la joroba. No te lo saltes nunca.',
+    groups: [
+      { name: 'LOS 4 EJERCICIOS', items: EJ_B_BAS },
+      { name: 'ABDOMEN (8 min)', items: [{ t: 'Superman', d: '3 x 12 · 45 s', tip: 'Boca abajo. Despega a la vez pecho, brazos y piernas, aguanta 2 s y baja. Trabaja toda la espalda baja.', ref: '' }] }
+    ],
+    note: 'En cada remo, junta los omóplatos como si sujetaras un lápiz entre ellos.' },
+
+  { id: 'MIERCOLES', name: 'MIÉRCOLES · DÍA C', title: 'Pierna — Cuádriceps, glúteo y gemelo',
+    bg: '#229954', lightBg: '#EAFAEA', text: '#145A32',
+    focus: 'El día que más gente se salta y el que más resultados globales da.',
+    groups: [
+      { name: 'LOS 4 EJERCICIOS', items: EJ_C_BAS },
+      { name: 'ABDOMEN (8 min)', items: [{ t: 'Elevación de piernas tumbado', d: '3 x 12 · 45 s', tip: 'Manos bajo los glúteos. Sube las piernas estiradas y bájalas SIN que la lumbar se despegue del suelo. Si se despega, dobla las rodillas.', ref: 'Pág. 3' }] }
+    ],
+    note: 'Con 8 kg el estímulo viene de bajar despacio, no de la carga.' },
+
+  { id: 'JUEVES', name: 'JUEVES · DÍA A', title: 'Empuje — Repites el lunes',
+    bg: '#CA6F1E', lightBg: '#FEF5E7', text: '#7E5109',
+    focus: 'Exactamente los mismos 4 ejercicios del lunes. Repetir es lo que construye la técnica.',
+    groups: [
+      { name: 'LOS 4 EJERCICIOS', items: EJ_A_BAS },
+      { name: 'ABDOMEN (8 min)', items: [{ t: 'Plancha frontal', d: '3 x 20-40 s · 45 s', tip: 'Intenta aguantar 5 segundos más que el lunes.', ref: '' }] }
+    ],
+    note: 'Intenta hacer una repetición más que el lunes en cada ejercicio.' },
+
+  { id: 'VIERNES', name: 'VIERNES · DÍA B', title: 'Tirón — Repites el martes',
+    bg: '#1A5276', lightBg: '#EAF2F8', text: '#154360',
+    focus: 'Los mismos 4 ejercicios del martes.',
+    groups: [
+      { name: 'LOS 4 EJERCICIOS', items: EJ_B_BAS },
+      { name: 'ABDOMEN (8 min)', items: [{ t: 'Superman', d: '3 x 12 · 45 s', tip: 'Mantén 2 s arriba en cada repetición.', ref: '' }] }
+    ],
+    note: 'Si llegas cansado de la semana, baja el peso pero no faltes.' },
+
+  { id: 'SABADO', name: 'SÁBADO · DÍA C', title: 'Pierna — Repites el miércoles',
+    bg: '#117864', lightBg: '#E8F8F5', text: '#0E6251',
+    focus: 'Los mismos 4 ejercicios del miércoles.',
+    groups: [
+      { name: 'LOS 4 EJERCICIOS', items: EJ_C_BAS },
+      { name: 'ABDOMEN (8 min)', items: [{ t: 'Elevación de piernas tumbado', d: '3 x 12 · 45 s', tip: 'Baja las piernas más despacio que el miércoles.', ref: 'Pág. 3' }] }
+    ],
+    note: 'Última sesión de la semana. Mañana toca caminar y estirar.' },
+
+  { id: 'DOMINGO', name: 'DOMINGO', title: 'Descanso activo',
+    bg: '#7D3C98', lightBg: '#F4ECF7', text: '#512E5F',
+    focus: 'No es opcional: el músculo crece cuando descansas, no cuando entrenas.',
+    groups: [
+      { name: 'RECUPERACIÓN', items: [
+        { t: 'Caminata a paso vivo', d: '40-60 min', tip: 'Al aire libre si puedes. Quema grasa sin interferir con la recuperación.', ref: '' },
+        { t: 'Rutina de movilidad', d: '15 min', tip: 'Repite el bloque de calentamiento con calma.', ref: '' },
+        { t: 'Estiramientos largos', d: '15 min', tip: 'Bloque completo, 45-60 s por posición.', ref: '' },
+        { t: 'Medirte y anotar', d: '5 min', tip: 'Peso, cintura y foto. Anótalo en la hoja PROGRESO del Excel.', ref: '' }
+      ] }
+    ],
+    note: 'Aprovecha para un masaje cada 15 días.' }
+];
+
+/* ---------------------- PLAN COMPLETO (desde el mes 2) ---------------------- */
+const PLANS_COMPLETO = [
+  { id: 'LUNES', name: 'LUNES · EMPUJE A', title: 'Pecho · Hombro · Tríceps',
+    bg: '#A93226', lightBg: '#FDEDEC', text: '#78281F',
+    focus: 'Construye el volumen del torso que te falta.',
+    groups: [{ name: 'FUERZA (55-60 min)', items: [
+      { t: 'Press de pecho con mancuernas en el suelo', d: '4 x 8-12 · 90 s', tip: 'Baja hasta que el codo roce el suelo, pausa 1 s, sube.', ref: 'Pág. 4' },
+      { t: 'Flexiones', d: '4 x 8-15 · 90 s', tip: 'Progresión: manos en silla → suelo → pies en silla.', ref: 'Sin peso' },
+      { t: 'Press militar de pie con mancuernas', d: '4 x 8-12 · 90 s', tip: 'Glúteos y abdomen apretados. No arquees la lumbar.', ref: 'Pág. 8' },
+      { t: 'Elevaciones laterales', d: '3 x 12-15 · 60 s', tip: 'Codo ligeramente flexionado. Sube solo hasta la altura del hombro.', ref: 'Pág. 9' },
+      { t: 'Fondos de tríceps en la silla', d: '3 x 10-15 · 60 s', tip: 'Silla contra la pared. Codos hacia atrás, no hacia fuera.', ref: 'Sin peso' },
+      { t: 'Extensión de tríceps sobre la cabeza', d: '3 x 12-15 · 60 s', tip: 'Codos apuntando al techo y quietos.', ref: 'Pág. 19' }
+    ]},
+    { name: 'CORE Y POSTURA (10 min)', items: [
+      { t: 'Plancha frontal', d: '3 x 30-60 s', tip: 'Glúteos apretados, cadera baja.', ref: '' },
+      { t: 'Dead bug', d: '3 x 10 por lado', tip: 'Lumbar siempre pegada al suelo.', ref: '' }
+    ]}],
+    note: 'Por cada serie de empuje hay al menos una de tirón en la semana. Es intencional.' },
+
+  { id: 'MARTES', name: 'MARTES · TIRÓN A', title: 'Espalda · Bíceps · Postura',
+    bg: '#2471A3', lightBg: '#EBF5FB', text: '#1B4F72',
+    focus: 'El día más importante para tu joroba. Técnica sobre peso.',
+    groups: [{ name: 'FUERZA (55-60 min)', items: [
+      { t: 'Remo con barra inclinado', d: '4 x 8-12 · 90 s', tip: 'Torso a 45°, espalda recta. Barra al ombligo juntando omóplatos.', ref: 'Pág. 22' },
+      { t: 'Remo a una mano con mancuerna', d: '4 x 10-12 por lado · 60 s', tip: 'Tira con el codo, no con la mano. Pausa 1 s arriba.', ref: 'Pág. 22' },
+      { t: 'Peso muerto rumano con barra', d: '3 x 10-12 · 90 s', tip: 'Cadera atrás, barra pegada a la pierna.', ref: 'Pág. 23' },
+      { t: 'Pull-over con mancuerna', d: '3 x 12-15 · 60 s', tip: 'Espalda alta sobre la silla. Abre bien la caja torácica.', ref: 'Pág. 6' },
+      { t: 'Vuelo posterior inclinado', d: '3 x 15 · 45 s', tip: 'Deltoides posterior = postura.', ref: 'Pág. 10' },
+      { t: 'Curl de bíceps con barra', d: '3 x 10-12 · 60 s', tip: 'Sin balancear el cuerpo.', ref: 'Pág. 14' },
+      { t: 'Curl martillo', d: '3 x 12 · 45 s', tip: 'Palmas enfrentadas.', ref: 'Pág. 14' }
+    ]},
+    { name: 'CORE Y POSTURA (10 min)', items: [
+      { t: 'Y-T-W boca abajo', d: '3 x 10 de cada letra', tip: 'Sin peso o muy poco. Despega el pecho del suelo.', ref: '' },
+      { t: 'Superman', d: '3 x 12', tip: 'Mantén 2 s arriba.', ref: '' }
+    ]}],
+    note: 'Es lo que más rápido vas a notar de todo el plan.' },
+
+  { id: 'MIERCOLES', name: 'MIÉRCOLES · PIERNA A', title: 'Cuádriceps · Gemelo · Abdomen',
+    bg: '#229954', lightBg: '#EAFAEA', text: '#145A32',
+    focus: 'Con 8 kg el estímulo viene del trabajo a una pierna y del tempo lento.',
+    groups: [{ name: 'FUERZA (55-60 min)', items: [
+      { t: 'Sentadilla goblet', d: '4 x 12-15 · 90 s', tip: 'Baja en 3 s, sube en 1 s. Rodillas hacia fuera, talones en el suelo.', ref: 'Evalufit, pág. 2' },
+      { t: 'Sentadilla búlgara (pie en la silla)', d: '4 x 10-12 por pierna · 90 s', tip: 'El ejercicio estrella con poco peso.', ref: 'Pág. 25' },
+      { t: 'Zancadas estáticas con mancuernas', d: '3 x 12 por pierna · 60 s', tip: 'Rodilla trasera casi al suelo, sin golpear.', ref: 'Pág. 25' },
+      { t: 'Step-up a la silla', d: '3 x 12 por pierna · 60 s', tip: 'Sube empujando con el talón. Baja controlado en 3 s.', ref: 'Sin ref.' },
+      { t: 'Sentadilla isométrica en la pared', d: '3 x 45-60 s · 60 s', tip: 'Muslos paralelos al suelo.', ref: 'Sin peso' },
+      { t: 'Elevación de gemelos', d: '4 x 15-20 · 45 s', tip: 'Sube al máximo, pausa 1 s, baja lento.', ref: 'Pág. 27' }
+    ]},
+    { name: 'CORE (10 min)', items: [
+      { t: 'Plancha lateral', d: '3 x 30-45 s por lado', tip: 'Cadera alta, cuerpo en línea.', ref: '' },
+      { t: 'Elevación de piernas', d: '3 x 12-15', tip: 'Manos bajo los glúteos, lumbar pegada.', ref: 'Pág. 3' },
+      { t: 'Bicicleta abdominal', d: '3 x 20 total', tip: 'Lento y controlado.', ref: '' }
+    ]}],
+    note: 'Si te resulta fácil, ralentiza la bajada a 4 segundos antes de pensar en más peso.' },
+
+  { id: 'JUEVES', name: 'JUEVES · EMPUJE B', title: 'Pecho · Hombro · Tríceps (otros ángulos)',
+    bg: '#CA6F1E', lightBg: '#FEF5E7', text: '#7E5109',
+    focus: 'Mismos músculos que el lunes, con otros ángulos y más repeticiones.',
+    groups: [{ name: 'FUERZA (55-60 min)', items: [
+      { t: 'Flexiones con pies elevados en la silla', d: '4 x 8-12 · 90 s', tip: 'Enfatiza el pecho superior, la zona que más te falta.', ref: 'Sin peso' },
+      { t: 'Press con mancuernas en el suelo, agarre neutro', d: '4 x 10-12 · 90 s', tip: 'Palmas enfrentadas, codos pegados al cuerpo.', ref: 'Pág. 4' },
+      { t: 'Apertura de pecho en el suelo', d: '3 x 12-15 · 60 s', tip: 'Codos poco flexionados y fijos. Estira bien abajo.', ref: 'Pág. 6' },
+      { t: 'Press Arnold sentado en la silla', d: '4 x 10-12 · 90 s', tip: 'Empieza con palmas hacia ti y gira al subir.', ref: 'Pág. 9' },
+      { t: 'Elevación frontal', d: '3 x 12 · 45 s', tip: 'Alterna brazos. Sin impulso.', ref: 'Pág. 12' },
+      { t: 'Patada de tríceps', d: '3 x 12-15 por lado · 45 s', tip: 'Brazo pegado al costado, extiende del todo.', ref: 'Pág. 20' },
+      { t: 'Encogimiento de hombros con barra', d: '3 x 15 · 45 s', tip: 'Sube el trapecio hacia la oreja, pausa 1 s.', ref: 'Pág. 12' }
+    ]},
+    { name: 'CORE (10 min)', items: [
+      { t: 'Plancha con toque de hombro', d: '3 x 16 toques', tip: 'No dejes que la cadera rote.', ref: '' },
+      { t: 'Hollow hold', d: '3 x 20-30 s', tip: 'Lumbar pegada al suelo en todo momento.', ref: '' }
+    ]}],
+    note: '' },
+
+  { id: 'VIERNES', name: 'VIERNES · TIRÓN B', title: 'Espalda gruesa · Bíceps',
+    bg: '#1A5276', lightBg: '#EAF2F8', text: '#154360',
+    focus: 'Cadena posterior completa. El mejor día contra la panza y la joroba a la vez.',
+    groups: [{ name: 'FUERZA (55-60 min)', items: [
+      { t: 'Peso muerto con barra', d: '4 x 8-10 · 120 s', tip: 'Espalda RECTA siempre. Grábate de perfil. Si dudas de la técnica, baja el peso.', ref: 'Pág. 23' },
+      { t: 'Remo con mancuernas a dos manos', d: '4 x 10-12 · 90 s', tip: 'Aprieta los omóplatos 1 s en cada repetición.', ref: 'Pág. 22' },
+      { t: 'Remo renegado (plancha + remo)', d: '3 x 8 por lado · 60 s', tip: 'Piernas abiertas para no rotar.', ref: 'Sin ref.' },
+      { t: 'Face pull con toalla', d: '3 x 15 · 45 s', tip: 'Codos altos, manos hacia las orejas. Oro puro para la postura.', ref: 'Pág. 11' },
+      { t: 'Retracción escapular boca abajo', d: '3 x 15 · 45 s', tip: 'Solo mueve los omóplatos, no los brazos.', ref: '' },
+      { t: 'Curl concentrado', d: '3 x 12 por lado · 45 s', tip: 'Codo apoyado en el muslo.', ref: 'Pág. 17' },
+      { t: 'Curl inverso con barra', d: '3 x 12 · 45 s', tip: 'Palmas hacia abajo. Fortalece antebrazo.', ref: 'Pág. 28' }
+    ]},
+    { name: 'CORE (10 min)', items: [
+      { t: 'Bird dog', d: '3 x 10 por lado', tip: 'Cadera estable, sin bascular.', ref: '' },
+      { t: 'Pallof press con mancuerna', d: '3 x 12 por lado', tip: 'Resiste la rotación con el abdomen.', ref: '' }
+    ]}],
+    note: 'El peso muerto es el ejercicio con mayor retorno y el que peor perdona la mala técnica.' },
+
+  { id: 'SABADO', name: 'SÁBADO · PIERNA B', title: 'Glúteo · Isquiotibiales · Abdomen',
+    bg: '#117864', lightBg: '#E8F8F5', text: '#0E6251',
+    focus: 'Cadena posterior de la pierna. Compensa las horas de silla.',
+    groups: [{ name: 'FUERZA (55-60 min)', items: [
+      { t: 'Peso muerto rumano con mancuernas', d: '4 x 12-15 · 90 s', tip: 'Bajada de 3 s. Cadera atrás, no dobles la espalda.', ref: 'Pág. 23' },
+      { t: 'Hip thrust con la espalda en la silla', d: '4 x 12-15 · 90 s', tip: 'Pausa de 2 s arriba apretando el glúteo.', ref: 'Sin ref.' },
+      { t: 'Peso muerto a una pierna', d: '3 x 10 por lado · 60 s', tip: 'Equilibrio e isquiotibial. Con una mancuerna basta.', ref: 'Pág. 23' },
+      { t: 'Zancada inversa', d: '3 x 12 por pierna · 60 s', tip: 'Más amable con la rodilla que la zancada frontal.', ref: 'Pág. 25' },
+      { t: 'Puente de glúteo a una pierna', d: '3 x 15 por lado · 45 s', tip: 'Cadera nivelada, sube desde el glúteo.', ref: 'Sin peso' },
+      { t: 'Good morning con barra ligera', d: '3 x 12 · 60 s', tip: 'Barra en la espalda alta. Bisagra de cadera, no sentadilla.', ref: 'Pág. 23' },
+      { t: 'Elevación de gemelos sentado', d: '4 x 20 · 45 s', tip: 'Trabaja el sóleo.', ref: 'Pág. 27' }
+    ]},
+    { name: 'CORE (10 min)', items: [
+      { t: 'Plancha con pies en la silla', d: '3 x 30-45 s', tip: 'Versión avanzada de la plancha.', ref: '' },
+      { t: 'Crunch inverso', d: '3 x 15', tip: 'Lleva las rodillas al pecho enrollando la pelvis.', ref: '' },
+      { t: 'Vacío abdominal', d: '3 x 15-20 s', tip: 'Exhala todo y mete el ombligo. Trabaja el transverso: cintura más estrecha.', ref: '' }
+    ]}],
+    note: 'El vacío abdominal es lo más parecido a una faja natural que existe.' },
+
+  { id: 'DOMINGO', name: 'DOMINGO', title: 'Descanso activo',
+    bg: '#7D3C98', lightBg: '#F4ECF7', text: '#512E5F',
+    focus: 'No es opcional: el músculo crece cuando descansas.',
+    groups: [{ name: 'RECUPERACIÓN', items: [
+      { t: 'Caminata a paso vivo', d: '40-60 min', tip: 'Al aire libre si puedes.', ref: '' },
+      { t: 'Rutina de movilidad', d: '15 min', tip: 'Repite el calentamiento con calma.', ref: '' },
+      { t: 'Estiramientos largos', d: '15 min', tip: '45-60 s por posición.', ref: '' },
+      { t: 'Medirte y anotar', d: '5 min', tip: 'Peso, cintura y foto en la hoja PROGRESO del Excel.', ref: '' }
+    ]}],
+    note: 'Aprovecha para un masaje cada 15 días.' }
+];
+
+function currentPlans(){ return gymLevel === 'basico' ? PLANS_BASICO : PLANS_COMPLETO; }
+
+/* Progresión de las 4 semanas del mes 1 */
+const SEMANAS_MES1 = [
+  { s: 'Semana 1', v: '2 series', d: 'Mitad de volumen. Solo aprender el movimiento.' },
+  { s: 'Semana 2', v: '3 series', d: 'Volumen completo. Mismo peso que la semana 1.' },
+  { s: 'Semana 3', v: '3 series', d: 'Sube al tope del rango de repeticiones.' },
+  { s: 'Semana 4', v: '3 series', d: 'Lo que te salga fácil en las 3 series, sube de peso el mes que viene.' }
+];
+
+/* ===== METAS NUTRICIONALES — ED (37 años · 80 kg · 174 cm) =====
+   Mifflin-St Jeor x factor de actividad 1,5. Estimaciones generales,
+   no sustituyen la valoración de un nutricionista. */
+const NUTRI_GOALS = {
+  kcal: '2.300 - 2.400',
+  kcalNote: 'Mantenimiento estimado ~2.550. Déficit suave para recomposición: ganas músculo y pierdes grasa a la vez.',
+  prot: 150,
+  protRange: '130 - 160 g',
+  grasa: '65 - 80 g',
+  carbo: '230 - 260 g',
+  agua: '2,5 - 3 L'
+};
+
+/* Proteína aproximada por comida, para el contador del día */
 const MEAL_PLANS = [
-  { name: 'DESAYUNO', time: '🕒 7:00 am', subtitle: 'Para empezar el día', icon: '🍳', color: '#D4AC0D', bg: '#FEF9E7', text: '#7D6608',
-    items: ['4 claras de huevo', '2 huevos enteros', 'Avena', '1 plátano', 'Café sin azúcar'] },
-  { name: 'MEDIA MAÑANA', time: '🕒 10:30 am', subtitle: 'Elige una opción', icon: '🍎', color: '#E67E22', bg: '#FBEEE6', text: '#873600',
-    items: ['Yogur griego', 'o Fruta fresca', 'o Puñado de maní o almendras'] },
-  { name: 'ALMUERZO', time: '🕒 1:00 pm', subtitle: 'Comida principal', icon: '🍗', color: '#B03A2E', bg: '#FDEDEC', text: '#641E16',
-    items: ['200 g pollo, pescado o carne magra', '1 taza de arroz', 'Ensalada grande', 'Lentejas o frijolitos (2-3 veces/semana)'] },
-  { name: 'PRE-ENTRENO', time: '🕒 4:30 pm', subtitle: 'Energía antes del gimnasio', icon: '🍌', color: '#16A085', bg: '#E8F8F5', text: '#0E6251',
-    items: ['Plátano', 'Avena', 'Pan integral c/mantequilla de maní'], note: '⚡ Esto te dará energía pura para entrenar.' },
-  { name: 'POST GIMNASIO', time: '🕒 6:10 pm', subtitle: 'Proteína después de entrenar', icon: '🥤', color: '#8E44AD', bg: '#F5EEF8', text: '#512E5F',
-    items: ['<b>IDEAL:</b> Whey Protein 1 scoop', '<b>SI NO COMPRAS PROTEÍNA:</b>', '· 3 huevos', '· o Yogurt griego', '· o Pollo'] },
-  { name: 'CENA', time: '🕒 8:15 pm', subtitle: 'Después de salsa', icon: '🥗', color: '#2C3E50', bg: '#EBEDEF', text: '#1A252F',
-    items: ['Pollo, atún o huevos', 'Verduras', 'Poco arroz o camote si aún hay hambre'] }
+  { name: 'DESAYUNO', time: '🕒 7:00 am', subtitle: 'Para empezar el día', icon: '🍳', color: '#D4AC0D', bg: '#FEF9E7', text: '#7D6608', prot: 38,
+    items: ['4 claras de huevo <b>(14 g prot.)</b>', '2 huevos enteros <b>(12 g)</b>', 'Avena, 60 g <b>(8 g)</b>', '1 plátano', 'Café sin azúcar'],
+    note: 'Empezar el día con 35-40 g de proteína es la forma más fácil de llegar a la meta.' },
+  { name: 'MEDIA MAÑANA', time: '🕒 10:30 am', subtitle: 'Elige una opción', icon: '🍎', color: '#E67E22', bg: '#FBEEE6', text: '#873600', prot: 15,
+    items: ['Yogur griego natural <b>(15 g prot.)</b>', 'o Fruta fresca + puñado de maní <b>(8 g)</b>', 'o Almendras, 30 g <b>(6 g)</b>'] },
+  { name: 'ALMUERZO', time: '🕒 1:00 pm', subtitle: 'Comida principal', icon: '🍗', color: '#B03A2E', bg: '#FDEDEC', text: '#641E16', prot: 55,
+    items: ['200 g de pollo, pescado o carne magra <b>(50-60 g prot.)</b>', '1 taza de arroz', 'Ensalada grande', 'Lentejas o frijoles 2-3 veces por semana <b>(+9 g)</b>'],
+    note: 'Los 200 g de proteína animal del almuerzo son el pilar del día. No los recortes.' },
+  { name: 'PRE-ENTRENO', time: '🕒 4:30 pm', subtitle: 'Energía antes de entrenar', icon: '🍌', color: '#16A085', bg: '#E8F8F5', text: '#0E6251', prot: 8,
+    items: ['Plátano', 'Avena o pan integral', 'Mantequilla de maní <b>(8 g prot.)</b>'], note: '⚡ Cómelo 45-60 min antes de entrenar.' },
+  { name: 'POST ENTRENO', time: '🕒 6:10 pm', subtitle: 'Proteína después de entrenar', icon: '🥤', color: '#8E44AD', bg: '#F5EEF8', text: '#512E5F', prot: 24,
+    items: ['<b>IDEAL:</b> Whey protein, 1 scoop <b>(24 g prot.)</b>', '<b>SI NO COMPRAS PROTEÍNA:</b>', '· 3 huevos <b>(18 g)</b>', '· o yogur griego <b>(15 g)</b>', '· o 100 g de pollo <b>(31 g)</b>'],
+    note: 'No hay ventana mágica: lo importante es el total del día, no los 30 min posteriores.' },
+  { name: 'CENA', time: '🕒 8:15 pm', subtitle: 'Después de salsa', icon: '🥗', color: '#2C3E50', bg: '#EBEDEF', text: '#1A252F', prot: 30,
+    items: ['Pollo, atún o huevos <b>(30 g prot.)</b>', 'Verduras en abundancia', 'Poco arroz o camote si aún hay hambre'],
+    note: 'Suma del día: unos 170 g de proteína si cumples todas. Con 130-160 g ya vas sobrado.' }
 ];
 
 const SUPP_CARDIO_INFO = [
+  { title: 'TUS NÚMEROS DEL DÍA', subtitle: 'Sin esto, el entrenamiento rinde la mitad', color: '#B03A2E', bg: '#FDEDEC', text: '#641E16', icon: '🎯',
+    sections: [
+      { l: '🔥 CALORÍAS', v: '<b>' + NUTRI_GOALS.kcal + ' kcal al día.</b> ' + NUTRI_GOALS.kcalNote },
+      { l: '🥩 PROTEÍNA', v: '<b>' + NUTRI_GOALS.protRange + ' al día</b> (1,6-2,0 g por kg). Es el número más importante de todos.' },
+      { l: '🥑 GRASA', v: '<b>' + NUTRI_GOALS.grasa + '</b>. No la elimines: es hormonal.' },
+      { l: '🍚 CARBOHIDRATO', v: '<b>' + NUTRI_GOALS.carbo + '</b>. Prioriza los que rodean el entrenamiento.' }
+    ],
+    note: 'Estimaciones generales con Mifflin-St Jeor. No soy nutricionista: para un plan personalizado consulta a un profesional.' },
+
   { title: 'CARDIO, AGUA Y DESCANSO', subtitle: 'La base de todo el plan · 🕒 Todo el día', color: '#2980B9', bg: '#EAF2F8', text: '#154360', icon: '💧',
     sections: [
-      { l: '💃 CARDIO', v: '<b>1 hora de salsa</b> ≈ 350-600 kcal quemadas.' },
-      { l: '💧 AGUA', v: '<b>Mínimo 3 litros diarios</b>. Mantén la hidratación constante.' },
-      { l: '😴 DORMIR', v: '<b>Duerme 7.5 - 8 horas</b> cada noche sin falta.' }
-    ], note: 'El músculo crece cuando duermes. Con la salsa ya no necesitas más cardio en máquina.' },
-  { title: 'SUPLEMENTOS OPCIONALES', subtitle: 'No son obligatorios, pero ayudan enormemente', color: '#AF601A', bg: '#FEF5E7', text: '#7E5109', icon: '💊',
+      { l: '💃 CARDIO', v: '<b>1 hora de salsa</b> ≈ 350-600 kcal quemadas. Con eso no necesitas cardio en máquina.' },
+      { l: '💧 AGUA', v: '<b>' + NUTRI_GOALS.agua + ' diarios.</b> Más en días de calor o sudoración alta.' },
+      { l: '😴 DORMIR', v: '<b>7,5 - 8 horas</b> cada noche sin falta.' }
+    ], note: 'Dormir mal anula buena parte del entrenamiento. Es el suplemento más potente y es gratis.' },
+
+  { title: 'BAJAR LA PANZA', subtitle: 'Lo que funciona y lo que no', color: '#CA6F1E', bg: '#FEF5E7', text: '#7E5109', icon: '🎽',
     sections: [
-      { l: '⚡ CREATINA', v: '<b>Monohidratada: 5 g diarios</b>, tomar todos los días, incluso sin entrenar.' },
-      { l: '🥤 PROTEÍNA WHEY', v: 'Usar <b>solo si no llegas a tu meta de proteína</b> con comidas sólidas.' },
-      { l: '🐟 OMEGA-3', v: 'Tomar <b>si comes poco pescado</b> o grasas saludables durante la semana.' }
-    ] }
+      { l: '❌ LO QUE NO FUNCIONA', v: 'Hacer abdominales para quemar grasa local. No existe la pérdida localizada.' },
+      { l: '✅ LO QUE SÍ FUNCIONA', v: 'Déficit calórico sostenido, proteína alta y entrenar todo el cuerpo.' },
+      { l: '🧍 LA PARTE POSTURAL', v: 'La joroba y la pelvis basculada proyectan el abdomen. Corregir la postura reduce 2-3 cm de perímetro aparente antes incluso de perder grasa.' },
+      { l: '📏 CÓMO MEDIRTE', v: 'Cintura a la altura del ombligo cada domingo. Mejor indicador que la báscula. Objetivo: 0,3-0,5 kg por semana.' }
+    ], note: 'El vacío abdominal del sábado trabaja el transverso, que actúa como faja natural.' },
+
+  { title: 'CORREGIR LA JOROBA', subtitle: 'Mini-rutina diaria de 5 minutos, entrenes o no', color: '#117864', bg: '#E8F8F5', text: '#0E6251', icon: '🧍',
+    sections: [
+      { l: '1 · PECTORAL', v: 'Estiramiento en marco de puerta, <b>2 x 30 s por lado</b>. El más importante de todos.' },
+      { l: '2 · TORÁCICA', v: 'Extensión sobre el respaldo de la silla, <b>2 x 8</b>.' },
+      { l: '3 · OMÓPLATOS', v: 'Retracción de pie, <b>2 x 15</b>. Como si sujetaras un lápiz entre los omóplatos.' },
+      { l: '4 · Y-T-W', v: 'Boca abajo sin peso, <b>1 x 10 de cada letra</b>.' },
+      { l: '5 · CADERA', v: 'Estiramiento del flexor, <b>2 x 30 s por lado</b>.' },
+      { l: '6 · CUELLO', v: 'Barbilla hacia dentro (chin tuck), <b>2 x 10</b>, manteniendo 3 s.' }
+    ], note: 'Si trabajas sentado, pon una alarma cada 45 min: levántate, 10 retracciones y 5 extensiones torácicas.' },
+
+  { title: 'SUPLEMENTOS OPCIONALES', subtitle: 'No son obligatorios, pero ayudan', color: '#AF601A', bg: '#FEF5E7', text: '#7E5109', icon: '💊',
+    sections: [
+      { l: '⚡ CREATINA', v: '<b>Monohidratada, 5 g diarios</b>, todos los días, incluso sin entrenar. El suplemento con más respaldo científico.' },
+      { l: '🥤 PROTEÍNA WHEY', v: 'Solo <b>si no llegas a los ' + NUTRI_GOALS.protRange + '</b> con comida real. No es mágica, es comida en polvo.' },
+      { l: '🐟 OMEGA-3', v: 'Si comes poco pescado durante la semana.' }
+    ], note: 'Ningún suplemento compensa dormir mal o comer poca proteína.' },
+
+  { title: 'EQUIPAMIENTO A COMPRAR', subtitle: 'En qué orden invertir', color: '#7D3C98', bg: '#F4ECF7', text: '#512E5F', icon: '🛒',
+    sections: [
+      { l: '🥇 BANCA AJUSTABLE', v: 'Desbloquea press inclinado, declinado, aperturas inclinadas y remo apoyado.' },
+      { l: '🥇 DISCOS PARA LA BARRA', v: 'Tu única vía real de progresión de carga en piernas y peso muerto.' },
+      { l: '🥈 BANDAS ELÁSTICAS', v: 'Muy baratas. Añaden resistencia donde 8 kg ya te queda corto.' },
+      { l: '🥈 BARRA DE DOMINADAS', v: 'El mejor ejercicio de espalda que existe. Empieza con negativas.' },
+      { l: '🥉 RUEDA ABDOMINAL', v: 'Solo cuando domines la plancha de 60 s.' }
+    ], note: 'Cuando compres la banca, pide que te reescriban el plan: cambia bastante.' }
 ];
 
 function renderGymView(){
@@ -1755,8 +2103,8 @@ function renderGymView(){
           <div class="habit-left">
             <span class="habit-ico">🏋️‍♂️</span>
             <div class="habit-info">
-              <h4>Rutina de Entrenamiento</h4>
-              <p>${dayKey === 'DOMINGO' ? 'Descanso activo / Caminata' : 'Rutina programada para ' + (DL[dayKey]||dayKey)}</p>
+              <h4>Entrenamiento en casa</h4>
+              <p>${dayKey === 'DOMINGO' ? 'Descanso activo: caminata y estiramientos' : (currentPlans().find(p=>p.id===dayKey)||{}).title || 'Rutina en casa'}</p>
             </div>
           </div>
           <div class="habit-chk">${discData.workout?'✓':''}</div>
@@ -1782,8 +2130,8 @@ function renderGymView(){
           <div class="habit-left">
             <span class="habit-ico">🥩</span>
             <div class="habit-info">
-              <h4>Alimentación y Meta de Proteína</h4>
-              <p>Cumplí las comidas y horarios del plan</p>
+              <h4>Alimentación y meta de proteína</h4>
+              <p>${NUTRI_GOALS.protRange} de proteína y ${NUTRI_GOALS.kcal} kcal</p>
             </div>
           </div>
           <div class="habit-chk">${discData.diet?'✓':''}</div>
@@ -1814,26 +2162,86 @@ function renderGymView(){
     </div>
 
     <div class="gym-subnav">
-      <button class="gym-sub-btn ${gymSubTab==='workout'?'on':''}" data-tab="workout">🏋️ Plan Entrenamiento</button>
-      <button class="gym-sub-btn ${gymSubTab==='nutrition'?'on':''}" data-tab="nutrition">🥗 Plan Alimentación</button>
-      <button class="gym-sub-btn ${gymSubTab==='cardio'?'on':''}" data-tab="cardio">💧 Cardio & Suplementos</button>
+      <button class="gym-sub-btn ${gymSubTab==='workout'?'on':''}" data-tab="workout">🏋️ Entrenamiento en casa</button>
+      <button class="gym-sub-btn ${gymSubTab==='nutrition'?'on':''}" data-tab="nutrition">🥗 Alimentación</button>
+      <button class="gym-sub-btn ${gymSubTab==='cardio'?'on':''}" data-tab="cardio">🧭 Guía: panza, postura y extras</button>
     </div>
   `;
 
   if(gymSubTab === 'workout'){
-    const weekOrder = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
+    /* --- Selector de nivel: Mes 1 básico / Plan completo --- */
+    h += `
+      <div class="lvl-switch">
+        ${Object.keys(GYM_LEVELS).map(k => `
+          <button class="lvl-btn ${gymLevel===k?'on':''}" data-lvl="${k}">
+            <span class="lvl-lbl">${GYM_LEVELS[k].lbl}</span>
+            <span class="lvl-sub">${GYM_LEVELS[k].sub}</span>
+          </button>
+        `).join('')}
+      </div>`;
+
+    if(gymLevel === 'basico'){
+      h += `
+        <div class="plan-banner">
+          <div class="pb-title">🎯 La meta de estas 4 semanas es llegar al día 28 sin fallar sesiones</div>
+          <div class="pb-txt">No importa el peso que muevas. Doce ejercicios, cuatro por sesión, repetidos hasta que salgan solos. Deja siempre 3 repeticiones en el tanque y empieza con peso ridículamente ligero.</div>
+          <div class="pb-weeks">
+            ${SEMANAS_MES1.map(w => `<div class="pb-week"><b>${w.s}</b><span class="pb-week-v">${w.v}</span><span>${w.d}</span></div>`).join('')}
+          </div>
+        </div>`;
+    } else {
+      h += `
+        <div class="plan-banner alt">
+          <div class="pb-title">🔥 Plan completo · 12 semanas</div>
+          <div class="pb-txt">Semanas 1-2 adaptación · 3-5 acumulación · <b>6 descarga</b> · 7-9 tempo lento (3 s bajando) · 10-11 pico · <b>12 descarga y re-test</b>. Con solo 8 kg progresa en este orden: más reps → tempo lento → pausas → menos descanso → una pierna → más series → más peso.</div>
+        </div>`;
+    }
+
+    /* --- Bloques fijos: calentamiento y estiramientos --- */
+    [ {b: WARMUP, open: showWarmup, key: 'warmup'}, {b: STRETCH, open: showStretch, key: 'stretch'} ].forEach(o => {
+      const b = o.b;
+      h += `
+        <div class="fix-card" style="border-color:${b.color}33">
+          <button class="fix-hdr" data-fix="${o.key}" style="background:${b.bg};color:${b.text}">
+            <span class="fix-ico">${b.icon}</span>
+            <span class="fix-txt"><b>${b.title}</b><span>${b.subtitle}</span></span>
+            <span class="fix-arrow">${o.open?'▲':'▼'}</span>
+          </button>
+          ${o.open ? `<div class="fix-body">
+            ${b.items.map((it, i) => {
+              const chkKey = `FIX_${o.key}_${i}`;
+              const isChk = !!discData.exercises[chkKey];
+              return `<label class="ex-row ${isChk?'checked':''}">
+                <input type="checkbox" data-chk="${chkKey}" ${isChk?'checked':''}>
+                <span class="ex-main">
+                  <span class="ex-name">${it.t}</span>
+                  <span class="ex-tip">${it.tip}</span>
+                </span>
+                <span class="ex-dose">${it.d}</span>
+              </label>`;
+            }).join('')}
+          </div>` : ''}
+        </div>`;
+    });
+
+    /* --- Los días, empezando por el seleccionado --- */
+    const weekOrder = ['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO','DOMINGO'];
     const startIdx = Math.max(0, weekOrder.indexOf(dayKey));
     const getRelOrder = (id) => {
-      if(id === 'CASA') return 999;
       const idx = weekOrder.indexOf(id);
       if(idx === -1) return 500;
       return (idx - startIdx + 7) % 7;
     };
-    const sortedPlans = [...GYM_PLANS].sort((a, b) => getRelOrder(a.id) - getRelOrder(b.id));
+    const sortedPlans = [...currentPlans()].sort((a,b) => getRelOrder(a.id) - getRelOrder(b.id));
 
     h += `<div class="gym-grid">`;
     sortedPlans.forEach(p => {
       const isTodayPlan = (p.id === dayKey);
+      const allKeys = [];
+      p.groups.forEach(g => g.items.forEach((ex,i) => allKeys.push(`${gymLevel}_${p.id}_${g.name}_${i}`)));
+      const doneN = allKeys.filter(k => discData.exercises[k]).length;
+      const pctDay = allKeys.length ? Math.round(doneN/allKeys.length*100) : 0;
+
       h += `
         <div class="gcard" style="border-color:${isTodayPlan?'var(--acc)':''};box-shadow:${isTodayPlan?'0 4px 16px rgba(0,160,157,.18)':''}">
           <div class="gcard-hdr" style="background:${p.bg}">
@@ -1841,33 +2249,50 @@ function renderGymView(){
               <h3>${p.name}</h3>
               <span>${p.title}</span>
             </div>
-            ${isTodayPlan ? `<span class="gcard-badge" style="background:var(--acc);color:#fff">⭐ RUTINA DEL DÍA SELECCIONADO</span>` : `<span class="gcard-badge">${p.id==='CASA'?'ROUTINE':'GIMNASIO'}</span>`}
+            ${isTodayPlan
+              ? `<span class="gcard-badge" style="background:var(--acc);color:#fff">⭐ HOY</span>`
+              : `<span class="gcard-badge">${doneN}/${allKeys.length}</span>`}
           </div>
           <div class="gcard-body" style="background:${p.lightBg}">
+            ${p.focus ? `<div class="gcard-focus" style="color:${p.text}">${p.focus}</div>` : ''}
+            <div class="day-prog"><div class="day-prog-bar" style="width:${pctDay}%;background:${p.bg}"></div></div>
             ${p.groups.map(g => `
               <div>
                 <div class="gcard-grp-title" style="color:${p.text}">🔹 ${g.name}</div>
                 <div class="gcard-ex-list">
                   ${g.items.map((ex, idx) => {
-                    const chkKey = `${p.id}_${g.name}_${idx}`;
+                    const chkKey = `${gymLevel}_${p.id}_${g.name}_${idx}`;
                     const isChk = !!discData.exercises[chkKey];
                     return `
-                      <label class="gcard-ex ${isChk?'checked':''}" style="color:${p.text}">
+                      <label class="ex-row ${isChk?'checked':''}">
                         <input type="checkbox" data-chk="${chkKey}" ${isChk?'checked':''}>
-                        <span>${ex}</span>
-                      </label>
-                    `;
+                        <span class="ex-main">
+                          <span class="ex-name" style="color:${p.text}">${ex.t}</span>
+                          <span class="ex-tip">${ex.tip}</span>
+                          ${ex.ref ? `<span class="ex-ref">📖 ${ex.ref}</span>` : ''}
+                        </span>
+                        <span class="ex-dose">${ex.d}</span>
+                      </label>`;
                   }).join('')}
                 </div>
               </div>
             `).join('')}
-            ${p.note ? `<div class="gcard-note" style="background:rgba(255,255,255,.65);color:${p.text}">💡 ${p.note}</div>` : ''}
+            ${p.note ? `<div class="gcard-note" style="background:rgba(255,255,255,.7);color:${p.text}">💡 ${p.note}</div>` : ''}
           </div>
-        </div>
-      `;
+        </div>`;
     });
     h += `</div>`;
-  } 
+
+    h += `
+      <div class="src-note">
+        📖 Las referencias de página son del PDF <b>EJERCICIOS_CON_MANCUERNAS.pdf</b> de tu carpeta ENTRENAMIENTO,
+        que tiene los dibujos de cada movimiento. Ese PDF describe muchos ejercicios con banca de pesas:
+        tú los harás en el suelo o en la silla, como indica cada ficha.
+        <br><br>
+        ⚠️ No soy médico ni fisioterapeuta. Si tienes lesiones previas o problemas de espalda diagnosticados,
+        consulta antes de empezar. Si un ejercicio te produce dolor articular agudo, detente.
+      </div>`;
+  }
   else if(gymSubTab === 'nutrition'){
     h += `<div class="gym-grid">`;
     MEAL_PLANS.forEach(m => {
@@ -1960,6 +2385,25 @@ function renderGymView(){
   cont.querySelectorAll('.gym-sub-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       gymSubTab = btn.dataset.tab;
+      renderGymView();
+    });
+  });
+
+  cont.querySelectorAll('.lvl-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      gymLevel = btn.dataset.lvl;
+      localStorage.setItem('edu_gym_level', gymLevel);
+      renderGymView();
+      toast(gymLevel === 'basico'
+        ? '\ud83c\udf31 Mes 1 b\u00e1sico: solo 12 ejercicios'
+        : '\ud83d\udd25 Plan completo activado');
+    });
+  });
+
+  cont.querySelectorAll('.fix-hdr').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if(btn.dataset.fix === 'warmup') showWarmup = !showWarmup;
+      else showStretch = !showStretch;
       renderGymView();
     });
   });
