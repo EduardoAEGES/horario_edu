@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
   --pri:#714B67;--pri-l:#f3edf2;--pri-d:#51364A;
@@ -29,7 +30,7 @@
   --ff:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
   --tr:.2s ease;
   --sh:0 1px 3px rgba(0,0,0,.06);--sh2:0 4px 12px rgba(0,0,0,.08);
-  /* Pastel block colors (Odoo-like) */
+  /* Pastel block colors (Odoo-like) — paleta amplia y colorida */
   --p0:#E8F0FE;--p0b:#4285F4;--p0t:#1A56DB;
   --p1:#F3E8FD;--p1b:#A855F7;--p1t:#7C3AED;
   --p2:#E6F7F0;--p2b:#21B799;--p2t:#0F8A6E;
@@ -37,6 +38,11 @@
   --p4:#FDE8EF;--p4b:#EC4899;--p4t:#BE185D;
   --p5:#E8F7FD;--p5b:#06B6D4;--p5t:#0E7490;
   --p6:#FEE8E8;--p6b:#EF4444;--p6t:#B91C1C;
+  --p7:#EAF6E4;--p7b:#5CB338;--p7t:#3F7A20;
+  --p8:#FFF0E6;--p8b:#FB7139;--p8t:#C2410C;
+  --p9:#E9ECFF;--p9b:#6366F1;--p9t:#4338CA;
+  --p10:#FCEAF6;--p10b:#DB2777;--p10t:#9D174D;
+  --p11:#E6FBF6;--p11b:#0D9488;--p11t:#0F766E;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{font-size:16px;-webkit-text-size-adjust:100%}
@@ -533,6 +539,131 @@ textarea{resize:vertical;min-height:48px}
   .ws-kpi-num { font-size: 1.05rem !important; }
   .ws-kpi-lbl { font-size: .55rem !important; }
 }
+
+/* ============================================================
+   HORARIO COMPLETO — estilo cuadrícula COT (Repositorio_COT)
+   Cuadrícula tipo grilla con bloques proporcionales a las horas
+   y huecos LIBRES resaltados.
+   ============================================================ */
+.full-view{padding:14px 14px 110px}
+.fs-legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.fs-lg{display:inline-flex;align-items:center;gap:5px;font-size:.62rem;font-weight:700;color:var(--tx2);
+  background:#fff;border:1px solid var(--brd);padding:4px 9px;border-radius:20px}
+.fs-lg-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+.fs-lg-dot.pres{background:var(--p0);border-left:3px solid var(--p0b)}
+.fs-lg-dot.virt{background:repeating-linear-gradient(45deg,#eef2ff,#eef2ff 3px,#c7d2fe 3px,#c7d2fe 6px);border:1px dashed var(--p0b)}
+.fs-lg-dot.free{background:repeating-linear-gradient(45deg,#fafafa,#fafafa 4px,#e5e7eb 4px,#e5e7eb 8px);border:1px dashed var(--brd)}
+
+.fs-scroll{overflow:auto;-webkit-overflow-scrolling:touch;border-radius:12px;
+  border:1px solid var(--brd);box-shadow:var(--sh2);background:#fff;
+  max-height:calc(100vh - 210px);max-height:calc(100dvh - 210px)}
+.fs-grid{min-width:820px;width:100%}
+/* El Horario Completo aprovecha todo el ancho disponible */
+body.view-full .view-container{max-width:none;padding-left:12px;padding-right:12px}
+body.view-full .view-bar{max-width:none}
+.fs-head{display:grid;position:sticky;top:0;z-index:20}
+.fs-head>div{background:#493A4D;color:#fff;padding:9px 5px;text-align:center;font-weight:700;
+  font-size:.72rem;letter-spacing:.02em;border-left:1px solid rgba(255,255,255,.14);
+  border-bottom:2px solid #714b67;display:flex;align-items:center;justify-content:center}
+.fs-head>div:first-child{border-left:none;position:sticky;left:0;z-index:22}
+.fs-head .fs-th-today{background:#5c3a52;box-shadow:inset 0 -3px 0 var(--acc)}
+.fs-timecol{background:var(--bg3)}
+
+.fs-body{display:grid;position:relative;background:#f8fafc}
+.fs-timecol{display:flex;flex-direction:column;border-right:2px solid var(--brd);position:sticky;left:0;z-index:10}
+.fs-tl{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;
+  font-size:.6rem;font-weight:600;color:var(--tx2);background:var(--bg3);
+  border-bottom:1px solid var(--brd2);text-align:center;line-height:1.1;box-sizing:border-box;padding:2px}
+.fs-tl.noche{background:#2b2030;color:#fff}
+.fs-tl.tarde{background:#f4efe4}
+.fs-tl.madrugada{background:#eef1f6;color:var(--tx3)}
+.fs-tl-badge{font-size:.46rem;font-weight:900;color:var(--warn-d);letter-spacing:.04em;text-transform:uppercase}
+.fs-tl.noche .fs-tl-badge{color:var(--warn)}
+.fs-tl.madrugada .fs-tl-badge{color:var(--tx3)}
+
+.fs-daycol{position:relative;border-left:1px solid var(--brd2);box-sizing:border-box}
+
+/* Celda LIBRE de 45 min (cuadrícula) */
+.fs-cell-free{position:absolute;left:2px;right:2px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;
+  background:repeating-linear-gradient(45deg,#fbfcfd,#fbfcfd 6px,#eef1f4 6px,#eef1f4 12px);
+  border:1px dashed #dfe3e9;border-radius:4px}
+.fs-cell-free .fsc-tag{font-size:.48rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#aab2bf}
+.fs-cell-free:hover{background:#eafaf4;border-color:#7fd8c2}
+.fs-cell-free:hover .fsc-tag{color:#059669}
+
+/* Tarjeta estilo Trello: fondo blanco + barra de color arriba + texto oscuro */
+.fs-card{position:absolute;border-radius:9px;padding:7px 9px 7px;overflow:hidden;cursor:pointer;
+  background:#fff;border:1px solid #e6e8ec;color:var(--tx);
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
+  display:flex;flex-direction:column;gap:2px;transition:transform .12s ease,box-shadow .12s ease;box-sizing:border-box}
+.fs-card::before{content:'';display:block;height:8px;border-radius:20px;margin-bottom:6px;flex-shrink:0;background:#cbd5e1}
+.fs-card:hover{transform:translateY(-1px) scale(1.015);z-index:6;
+  box-shadow:0 6px 16px rgba(0,0,0,.16);overflow:visible}
+.fs-card:active{transform:scale(.99)}
+.fs-c-name{color:var(--tx);font-weight:800;font-size:.68rem;line-height:1.16;letter-spacing:-.01em;
+  word-break:break-word;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.fs-c-meta{color:var(--tx2);font-size:.56rem;font-weight:600;line-height:1.28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-c-mod{align-self:flex-start;margin-top:2px;font-size:.5rem;font-weight:800;text-transform:uppercase;
+  letter-spacing:.03em;padding:1px 6px;border-radius:20px;background:var(--bg3);color:var(--tx2)}
+.fs-card.compact{gap:1px;padding:5px 8px}
+.fs-card.compact::before{height:7px;margin-bottom:4px}
+.fs-card.compact .fs-c-meta:nth-of-type(2),.fs-card.compact .fs-c-mod{display:none}
+.fs-card.compact .fs-c-name{-webkit-line-clamp:2}
+.fs-card.tiny{padding:4px 8px;justify-content:center}
+.fs-card.tiny::before{height:6px;margin-bottom:3px}
+.fs-card.tiny .fs-c-meta,.fs-card.tiny .fs-c-mod{display:none}
+.fs-card.tiny .fs-c-name{-webkit-line-clamp:2;font-size:.6rem}
+
+/* color de la barra superior por curso (paleta amplia) */
+.fs-card.c0::before{background:var(--p0b)}
+.fs-card.c1::before{background:var(--p1b)}
+.fs-card.c2::before{background:var(--p2b)}
+.fs-card.c3::before{background:var(--p3b)}
+.fs-card.c4::before{background:var(--p4b)}
+.fs-card.c5::before{background:var(--p5b)}
+.fs-card.c6::before{background:var(--p6b)}
+.fs-card.c7::before{background:var(--p7b)}
+.fs-card.c8::before{background:var(--p8b)}
+.fs-card.c9::before{background:var(--p9b)}
+.fs-card.c10::before{background:var(--p10b)}
+.fs-card.c11::before{background:var(--p11b)}
+/* virtual: barra con trama diagonal + borde punteado */
+.fs-card.virt{border-style:dashed}
+.fs-card.virt::before{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.6),rgba(255,255,255,.6) 3px,transparent 3px,transparent 7px)}
+.fs-card.is-ev{border:1.5px dashed var(--p3b)}
+.fs-card.is-ev::before{background:var(--p3b)}
+
+/* Hueco LIBRE resaltado */
+.fs-free{position:absolute;left:3px;right:3px;border-radius:6px;box-sizing:border-box;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:repeating-linear-gradient(45deg,#fafafa,#fafafa 8px,#f1f5f4 8px,#f1f5f4 16px);
+  border:1px dashed var(--brd)}
+.fs-free .fsf-tag{font-size:.5rem;font-weight:900;letter-spacing:.06em;color:#059669;
+  background:#d1fae5;padding:1px 7px;border-radius:999px;text-transform:uppercase}
+.fs-free .fsf-t{font-size:.54rem;font-weight:700;color:#64748b}
+.fs-free .fsf-dur{font-size:.52rem;font-weight:700;color:#94a3b8}
+.fs-free.tiny .fsf-t,.fs-free.tiny .fsf-dur{display:none}
+
+.fs-empty-note{text-align:center;padding:40px 20px;color:var(--tx3)}
+.fs-empty-note .fs-en-i{font-size:2.4rem;display:block;margin-bottom:8px;opacity:.8}
+.fs-empty-note .fs-en-t{font-size:.85rem;font-weight:700;color:var(--tx2)}
+
+.fs-hint{display:none}
+@media(max-width:640px){
+  body.view-full .view-container{padding-left:6px;padding-right:6px}
+  .full-view{padding:8px 4px 110px}
+  .fs-head>div{font-size:.58rem;padding:7px 2px}
+  .fs-tl{font-size:.5rem;padding:1px}
+  .fs-tl-badge{font-size:.42rem}
+  .fs-c-name{font-size:.6rem;-webkit-line-clamp:3}
+  .fs-c-meta{font-size:.5rem}
+  .fs-c-mod{font-size:.46rem}
+  .fs-hint{display:flex;align-items:center;justify-content:center;gap:6px;
+    font-size:.62rem;font-weight:600;color:var(--tx3);margin:2px 0 8px}
+  .fs-legend{gap:5px;margin-bottom:8px}
+  .fs-lg{font-size:.58rem;padding:3px 8px}
+}
 </style>
 </head>
 <body>
@@ -553,13 +684,13 @@ textarea{resize:vertical;min-height:48px}
 
 <!-- VIEW SWITCHER -->
 <div class="view-bar">
-  <button class="v-btn on" id="btn-view-day">📆 Día (Hoy / Selección)</button>
-  <button class="v-btn" id="btn-view-week">📊 Horario Semanal Resumido</button>
+  <button class="v-btn" id="btn-view-day">📆 Día (Hoy / Selección)</button>
+  <button class="v-btn on" id="btn-view-full">🗓️ Horario Completo</button>
   <button class="v-btn" id="btn-view-gym">💪 Rutina en casa & Disciplina</button>
 </div>
 
 <!-- WEEK CONTROL BAR -->
-<div class="week-bar">
+<div class="week-bar" id="week-bar">
   <button class="w-btn" id="btn-prev-w">◀ Sem anterior</button>
   <div style="display:flex;align-items:center">
     <span class="w-label" id="week-label">Cargando...</span>
@@ -573,8 +704,8 @@ textarea{resize:vertical;min-height:48px}
 
 <!-- MAIN VIEW CONTAINERS -->
 <div class="view-container">
-  <div class="day-view" id="day-view"></div>
-  <div class="week-summary" id="week-view" style="display:none"></div>
+  <div class="day-view" id="day-view" style="display:none"></div>
+  <div class="full-view" id="full-view"></div>
   <div class="gym-view" id="gym-view" style="display:none"></div>
 </div>
 
@@ -734,12 +865,12 @@ const ALL_DAYS=['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO','DOMING
 const DL={LUNES:'Lunes',MARTES:'Martes',MIERCOLES:'Miércoles',JUEVES:'Jueves',VIERNES:'Viernes',SABADO:'Sábado',DOMINGO:'Domingo'};
 const DS={LUNES:'Lun',MARTES:'Mar',MIERCOLES:'Mié',JUEVES:'Jue',VIERNES:'Vie',SABADO:'Sáb',DOMINGO:'Dom'};
 const TL={M:'Mañana',D:'Diurno',N:'Noche',T:'Tarde'};
-const COLS=['c0','c1','c2','c3','c4','c5','c6'];
+const COLS=['c0','c1','c2','c3','c4','c5','c6','c7','c8','c9','c10','c11'];
 const cmap={};let ci=0;
 function gc(n){if(!cmap[n]){cmap[n]=COLS[ci%COLS.length];ci++}return cmap[n]}
 
 let courses=[],curMod='1',selId=null,editId=null;
-let salonEditId=null,salonEditKey=null,curView='day';
+let salonEditId=null,salonEditKey=null,curView='full';
 
 // CALENDAR & DATE MATH
 let selectedDateStr = toDateStr(new Date());
@@ -773,34 +904,74 @@ function renderFree(a,b){
 }
 function nowStr(){const d=new Date();return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')}
 
-function loadC(){
-  const curInit = JSON.stringify(INIT);
-  const savedInit = localStorage.getItem('edu_horario_init_v7');
-  const s = localStorage.getItem('edu_horario_v7') || localStorage.getItem('edu_horario_v6') || localStorage.getItem('edu_horario_v5') || localStorage.getItem('edu_horario_v4');
-  if(s && savedInit === curInit){
-    try{
-      courses=JSON.parse(s);
-      courses.forEach(c=>{
-        if(typeof c.sal==='string'){const old=c.sal;c.sal={};if(old&&c.dias)c.dias.forEach(d=>c.sal[d]=old)}
-        if(!c.tipo)c.tipo='curso';
-        if(!c.hor)c.hor={};if(!c.sal)c.sal={};
-      });
-    }catch(e){courses=JSON.parse(curInit);saveC()}
-  }else{
-    let customItems = [];
-    if(s){
-      try{
-        const oldCourses = JSON.parse(s);
-        customItems = oldCourses.filter(x => String(x.id).startsWith('u_'));
-      }catch(e){}
+// ===== SUPABASE: persistencia en la nube (tabla eduardo_horario) =====
+const SB_URL='https://klmjmlhwuzhymrplemgw.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtsbWptbGh3dXpoeW1ycGxlbWd3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE1OTMyNjQsImV4cCI6MjA4NzE2OTI2NH0.xFWMvUJa9n9TBcBG1WSeqCGiWBaCAtCU9aY7GXk4W6E';
+const SB_TABLE='eduardo_horario';
+let sb=null;
+try{ sb=window.supabase.createClient(SB_URL,SB_KEY); }catch(e){ console.error('No se pudo iniciar Supabase',e); }
+
+// Convierte un curso (modelo interno) a fila de la tabla
+function toRow(c){
+  return {
+    id:c.id, tipo:c.tipo||'curso', curso:c.curso||'',
+    sec:c.sec||null, mod:c.mod||null, nrc:c.nrc||null,
+    hrs:(c.hrs===undefined||c.hrs===''?null:c.hrs),
+    tur:c.tur||null, sede:c.sede||null, cic:c.cic||null, moda:c.moda||null,
+    cat:c.cat||null, rep:c.rep||null,
+    dias:c.dias||[], hor:c.hor||{}, sal:c.sal||{}, fechas:c.fechas||[],
+    doc:c.doc||null, nota:c.not||null
+  };
+}
+// Convierte una fila de la tabla al modelo interno
+function fromRow(r){
+  return {
+    id:r.id, tipo:r.tipo||'curso', curso:r.curso||'',
+    sec:r.sec||'', mod:r.mod||'', nrc:r.nrc||'', hrs:r.hrs||0,
+    tur:r.tur||'', sede:r.sede||'', cic:r.cic||'', moda:r.moda||'',
+    cat:r.cat||'', rep:r.rep||'',
+    dias:r.dias||[], hor:r.hor||{}, sal:r.sal||{}, fechas:r.fechas||[],
+    doc:r.doc||'', not:r.nota||''
+  };
+}
+
+async function loadC(){
+  // Migración: si aún existe data local antigua, súbela una sola vez
+  if(!sb){ courses=JSON.parse(JSON.stringify(INIT)); return; }
+  try{
+    const {data,error}=await sb.from(SB_TABLE).select('*');
+    if(error) throw error;
+    if(!data || data.length===0){
+      // Primera vez: sembrar con los cursos iniciales (+ personalizados locales si hay)
+      let seed=JSON.parse(JSON.stringify(INIT));
+      const old=localStorage.getItem('edu_horario_v7');
+      if(old){ try{ const arr=JSON.parse(old); seed=seed.concat(arr.filter(x=>String(x.id).startsWith('u_'))); }catch(e){} }
+      await sb.from(SB_TABLE).upsert(seed.map(toRow),{onConflict:'id'});
+      courses=seed;
+    }else{
+      courses=data.map(fromRow);
     }
-    courses=JSON.parse(curInit).concat(customItems);
-    saveC();
+  }catch(e){
+    console.error('Supabase load error',e);
+    toast('⚠️ Sin conexión: mostrando datos base');
+    courses=JSON.parse(JSON.stringify(INIT));
   }
 }
-function saveC(){
-  localStorage.setItem('edu_horario_v7',JSON.stringify(courses));
-  localStorage.setItem('edu_horario_init_v7',JSON.stringify(INIT));
+// Guarda (inserta/actualiza) un curso individual en Supabase
+async function upsertRow(c){
+  if(!sb) return;
+  try{
+    const {error}=await sb.from(SB_TABLE).upsert(toRow(c),{onConflict:'id'});
+    if(error) throw error;
+  }catch(e){ console.error('Supabase save error',e); toast('⚠️ No se pudo guardar en la nube'); }
+}
+// Elimina un curso de Supabase
+async function deleteRow(id){
+  if(!sb) return;
+  try{
+    const {error}=await sb.from(SB_TABLE).delete().eq('id',id);
+    if(error) throw error;
+  }catch(e){ console.error('Supabase delete error',e); toast('⚠️ No se pudo eliminar en la nube'); }
 }
 
 // ===== INIT & PWA ICON =====
@@ -838,13 +1009,12 @@ function setupAppIconAndManifest(){
   }catch(e){console.log('Icon generation fallback to default SVG:',e)}
 }
 
-function init(){
-  loadC();
+async function init(){
   setupAppIconAndManifest();
   selectedDateStr=toDateStr(new Date());
   bindEvents();
-  updateNavAndHeader();
-  render();
+  await loadC();
+  switchView('full');
 }
 
 function updateNavAndHeader(){
@@ -897,39 +1067,26 @@ function scrollNav(){
 }
 
 function bindEvents(){
-  document.getElementById('btn-view-day').addEventListener('click',()=>{
-    curView='day';
-    document.getElementById('btn-view-day').classList.add('on');
-    document.getElementById('btn-view-week').classList.remove('on');
-    document.getElementById('btn-view-gym').classList.remove('on');
-    document.getElementById('day-view').style.display='block';
-    document.getElementById('week-view').style.display='none';
-    document.getElementById('gym-view').style.display='none';
-    document.getElementById('fab').style.display='flex';
+  const VIEWS={
+    day: {btn:'btn-view-day', pane:'day-view', fab:true},
+    full:{btn:'btn-view-full',pane:'full-view',fab:true},
+    gym: {btn:'btn-view-gym', pane:'gym-view', fab:false}
+  };
+  window.switchView=function(v){
+    curView=v;
+    Object.keys(VIEWS).forEach(k=>{
+      document.getElementById(VIEWS[k].btn).classList.toggle('on', k===v);
+      document.getElementById(VIEWS[k].pane).style.display=(k===v)?'block':'none';
+    });
+    document.getElementById('fab').style.display=VIEWS[v].fab?'flex':'none';
+    // El "Horario Completo" es una plantilla semanal fija: sin barra de semana.
+    document.getElementById('week-bar').style.display=(v==='full')?'none':'flex';
+    document.body.classList.toggle('view-full', v==='full');
     updateNavAndHeader();render();
-  });
-  document.getElementById('btn-view-week').addEventListener('click',()=>{
-    curView='week';
-    document.getElementById('btn-view-week').classList.add('on');
-    document.getElementById('btn-view-day').classList.remove('on');
-    document.getElementById('btn-view-gym').classList.remove('on');
-    document.getElementById('day-view').style.display='none';
-    document.getElementById('week-view').style.display='block';
-    document.getElementById('gym-view').style.display='none';
-    document.getElementById('fab').style.display='flex';
-    updateNavAndHeader();render();
-  });
-  document.getElementById('btn-view-gym').addEventListener('click',()=>{
-    curView='gym';
-    document.getElementById('btn-view-gym').classList.add('on');
-    document.getElementById('btn-view-day').classList.remove('on');
-    document.getElementById('btn-view-week').classList.remove('on');
-    document.getElementById('day-view').style.display='none';
-    document.getElementById('week-view').style.display='none';
-    document.getElementById('gym-view').style.display='block';
-    document.getElementById('fab').style.display='none';
-    updateNavAndHeader();render();
-  });
+  };
+  document.getElementById('btn-view-day').addEventListener('click',()=>switchView('day'));
+  document.getElementById('btn-view-full').addEventListener('click',()=>switchView('full'));
+  document.getElementById('btn-view-gym').addEventListener('click',()=>switchView('gym'));
 
   document.querySelectorAll('.pill').forEach(p=>p.addEventListener('click',()=>{
     document.querySelectorAll('.pill').forEach(x=>x.classList.remove('on'));
@@ -973,6 +1130,13 @@ function bindEvents(){
   document.getElementById('se-cancel').addEventListener('click',closeSE);
   document.getElementById('se-save').addEventListener('click',saveSE);
   document.getElementById('se-over').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSE()});
+
+  // Re-renderiza el horario completo al cambiar el tamaño (responsive)
+  let rzT=null;
+  window.addEventListener('resize',()=>{
+    if(curView!=='full')return;
+    clearTimeout(rzT);rzT=setTimeout(()=>render(),200);
+  });
 }
 
 // ===== FILTER & RENDER 3 DAYS =====
@@ -1000,8 +1164,8 @@ function getItemsForDate(dStr){
 }
 
 function render(){
-  if(curView === 'week'){
-    renderWeekSummary();
+  if(curView === 'full'){
+    renderFullSchedule();
     return;
   }
   if(curView === 'gym'){
@@ -1086,225 +1250,167 @@ function render(){
   }));
 }
 
-function renderWeekSummary(){
-  const cont=document.getElementById('week-view');
-  const dt=fromDateStr(selectedDateStr);
-  const mon=getWeekMonday(dt);
-  const todayStr=toDateStr(new Date());
-  const mNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-  const shortDays=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 
-  const ALL_SLOTS = [
-    {s:'07:00', e:'07:45', t:'Mañana', start:420, end:465},
-    {s:'07:45', e:'08:30', t:'Mañana', start:465, end:510},
-    {s:'08:30', e:'09:15', t:'Mañana', start:510, end:555},
-    {s:'09:15', e:'10:00', t:'Mañana', start:555, end:600},
-    {s:'10:00', e:'10:45', t:'Mañana', start:600, end:645},
-    {s:'10:45', e:'11:30', t:'Mañana', start:645, end:690},
-    {s:'11:30', e:'12:15', t:'Mañana', start:690, end:735},
-    {s:'12:15', e:'13:00', t:'Mañana', start:735, end:780},
-    {s:'13:00', e:'13:45', t:'Tarde', start:780, end:825},
-    {s:'13:45', e:'14:30', t:'Tarde', start:825, end:870},
-    {s:'14:30', e:'15:15', t:'Tarde', start:870, end:915},
-    {s:'15:15', e:'16:00', t:'Tarde', start:915, end:960},
-    {s:'16:00', e:'16:45', t:'Tarde', start:960, end:1005},
-    {s:'16:45', e:'17:30', t:'Tarde', start:1005, end:1050},
-    {s:'17:30', e:'18:15', t:'Tarde', start:1050, end:1095},
-    {s:'18:15', e:'19:00', t:'Noche', start:1095, end:1140},
-    {s:'19:00', e:'19:45', t:'Noche', start:1140, end:1185},
-    {s:'19:45', e:'20:30', t:'Noche', start:1185, end:1230},
-    {s:'20:30', e:'21:15', t:'Noche', start:1230, end:1275},
-    {s:'21:15', e:'22:00', t:'Noche', start:1275, end:1320},
-    {s:'22:00', e:'22:45', t:'Noche', start:1320, end:1365}
-  ];
+/* ============================================================
+   HORARIO COMPLETO — cuadrícula estilo COT (plantilla semanal)
+   Renderiza los cursos en una grilla proporcional a las horas y
+   resalta los huecos LIBRES entre clases.
+   ============================================================ */
+function getFullItems(){
+  return courses.filter(c=>{
+    if(curMod!=='all' && c.mod && c.mod!=='-' && c.mod!==curMod) return false;
+    if(!c.tipo || c.tipo==='curso') return true;
+    if(c.tipo==='evento' && c.rep==='semanal') return true; // eventos recurrentes
+    return false; // los eventos con fecha puntual no van en la plantilla fija
+  });
+}
 
-  let allItems=[];
-  let daysData=[];
-  let hasDomingo=false;
+function renderFullSchedule(){
+  const cont=document.getElementById('full-view');
+  const DAYS=['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO','DOMINGO'];
+  const items=getFullItems();
 
-  for(let i=0;i<7;i++){
-    const curD=new Date(mon);curD.setDate(curD.getDate()+i);
-    const dStr=toDateStr(curD);
-    const dayKey=getDayKey(curD);
-    const isToday=(dStr===todayStr);
-    const items=getItemsForDate(dStr);
-    if(i===6 && items.length > 0) hasDomingo=true;
-    daysData.push({ curD, dStr, dayKey, isToday, items, dayName: shortDays[i] });
-    items.forEach(c=>allItems.push({c, dStr, dayKey}));
-  }
-
-  const numCols = hasDomingo ? 7 : 6;
-  const displayDays = daysData.slice(0, numCols);
-
-  let turnoMax = { 'Mañana': 0, 'Tarde': 0, 'Noche': 0 };
-  let turnoMin = { 'Mañana': 9999, 'Tarde': 9999, 'Noche': 9999 };
-  
-  allItems.forEach(x => {
-    const k=(x.c.rep==='una_vez'||x.c.rep==='varias')?x.dStr:x.dayKey;
-    const t=parseTime(x.c.hor[k]);
-    if(!t) return;
-    ALL_SLOTS.forEach(sl => {
-      if(t.start < sl.end && t.end > sl.start){
-        turnoMax[sl.t] = Math.max(turnoMax[sl.t], sl.end);
-        turnoMin[sl.t] = Math.min(turnoMin[sl.t], sl.start);
-      }
+  // Agrupar bloques por día de la semana
+  const byDay={}; DAYS.forEach(d=>byDay[d]=[]);
+  items.forEach(c=>{
+    (c.dias||[]).forEach(d=>{
+      const t=parseTime(c.hor[d]); if(!t) return;
+      byDay[d].push({c,t,day:d});
     });
   });
 
-  let activeSlots = ALL_SLOTS.filter(sl => {
-    if(turnoMax[sl.t] > 0){
-      if(sl.t === 'Mañana' && sl.end <= Math.max(645, turnoMax['Mañana'])) return true;
-      if(sl.t === 'Tarde' && sl.start >= turnoMin['Tarde'] && sl.end <= turnoMax['Tarde']) return true;
-      if(sl.t === 'Noche' && sl.start >= 1095 && sl.end <= Math.max(1230, turnoMax['Noche'])) return true;
-      return (sl.start >= turnoMin[sl.t] && sl.end <= turnoMax[sl.t]);
-    }
-    return false;
-  });
+  // Columnas: Lun–Sáb siempre; Domingo sólo si tiene algo
+  let cols=DAYS.slice(0,6);
+  if(byDay['DOMINGO'].length) cols=DAYS.slice(0,7);
 
-  if(activeSlots.length === 0){
-    activeSlots = ALL_SLOTS.slice(0, 7);
+  const legend=`<div class="fs-legend">`+
+    `<span class="fs-lg"><span class="fs-lg-dot pres"></span>Presencial</span>`+
+    `<span class="fs-lg"><span class="fs-lg-dot virt"></span>Virtual</span>`+
+    `<span class="fs-lg"><span class="fs-lg-dot free"></span>Hora libre</span>`+
+    `</div>`;
+
+  // ¿Hay algún bloque?
+  const anyBlock=cols.some(d=>byDay[d].length>0);
+  if(!anyBlock){
+    cont.innerHTML=legend+`<div class="fs-empty-note"><span class="fs-en-i">🗓️</span>`+
+      `<div class="fs-en-t">No hay cursos para este módulo</div></div>`;
+    return;
   }
 
-  let lastT = '';
-  activeSlots.forEach(sl => {
-    if(sl.t !== lastT){
-      sl.isTurnoStart = true;
-      lastT = sl.t;
-    } else {
-      sl.isTurnoStart = false;
-    }
+  // Cuadrícula FIJA de 45 min: de 04:00 a 23:30 (responsive)
+  const isMob = window.innerWidth < 640;
+  const PER=45;
+  const START_MIN=4*60;        // 04:00
+  const END_MIN=23*60+30;      // 23:30
+  const N=Math.round((END_MIN-START_MIN)/PER); // 26 periodos
+  const PXP = isMob?40:48;      // alto de cada periodo
+  const timeW = isMob?52:78;    // ancho de la columna de horas
+  const dayMin = isMob?80:120;  // ancho mínimo de cada día
+  const totalH=N*PXP;
+  const nowKey=getDayKey(new Date());
+  const pStartMin=p=>START_MIN+p*PER;
+  const y=min=>((min-START_MIN)/PER)*PXP;   // grilla continua: posición lineal
+
+  const turnoOf=m=> m<420?'madrugada' : m>=1095?'noche' : m>=780?'tarde' : 'manana';
+  const turnoLbl={madrugada:'Madrugada',manana:'Turno Mañana',tarde:'Turno Tarde',noche:'Turno Noche'};
+
+  // ---- Encabezado ----
+  const gridCols=`${timeW}px repeat(${cols.length},minmax(${dayMin}px,1fr))`;
+  const gridMinW=timeW+cols.length*dayMin;
+  let h=legend;
+  h+=`<div class="fs-hint">↔ Desliza para ver todos los días</div>`;
+  h+=`<div class="fs-scroll"><div class="fs-grid" style="min-width:${gridMinW}px">`;
+  h+=`<div class="fs-head" style="grid-template-columns:${gridCols}">`;
+  h+=`<div>Hora</div>`;
+  cols.forEach(d=>{
+    h+=`<div class="${d===nowKey?'fs-th-today':''}">${DL[d]}</div>`;
   });
-
-  const N = activeSlots.length;
-  let skipCell = Array(N).fill(0).map(() => Array(numCols).fill(false));
-  let cellData = Array(N).fill(0).map(() => Array(numCols).fill(null));
-
-  displayDays.forEach((d, colIdx) => {
-    d.items.forEach(c => {
-      const isEvt=(c.tipo==='evento');
-      const k=(isEvt && (c.rep==='una_vez'||c.rep==='varias'))?d.dStr:d.dayKey;
-      const t=parseTime(c.hor[k]);
-      if(!t) return;
-
-      let matchingRows = [];
-      activeSlots.forEach((sl, rIdx) => {
-        if(t.start < sl.end && t.end > sl.start){
-          matchingRows.push(rIdx);
-        }
-      });
-
-      if(matchingRows.length > 0){
-        const startR = Math.min(...matchingRows);
-        const endR = Math.max(...matchingRows);
-        const span = endR - startR + 1;
-
-        if(!cellData[startR][colIdx]){
-          cellData[startR][colIdx] = { span: span, items: [] };
-        }
-        cellData[startR][colIdx].items.push({ c, t, k, isEvt });
-        cellData[startR][colIdx].span = Math.max(cellData[startR][colIdx].span, span);
-
-        for(let r=startR+1; r<=startR + cellData[startR][colIdx].span - 1; r++){
-          if(r < N) skipCell[r][colIdx] = true;
-        }
-      }
-    });
-  });
-
-  // Fusiona verticalmente las celdas vacías (dentro del rango) en bloques LIBRES
-  for(let col=0; col<numCols; col++){
-    let r=0;
-    while(r<N){
-      if(cellData[r][col]===null && !skipCell[r][col]){
-        let run=r;
-        while(run+1<N && cellData[run+1][col]===null && !skipCell[run+1][col]) run++;
-        cellData[r][col]={free:true, span:run-r+1, startMin:activeSlots[r].start, endMin:activeSlots[run].end};
-        for(let x=r+1; x<=run; x++) skipCell[x][col]=true;
-        r=run+1;
-      } else r++;
-    }
-  }
-
-  const totalM=allItems.reduce((s,x)=>{
-    const k=(x.c.rep==='una_vez'||x.c.rep==='varias')?x.dStr:x.dayKey;
-    const t=parseTime(x.c.hor[k]);return s+(t?t.end-t.start:0);
-  },0);
-  const presCnt=allItems.filter(x=>x.c.moda==='PRESENCIAL').length;
-  const virtCnt=allItems.filter(x=>x.c.moda==='VIRTUAL').length;
-
-  let h=`<div class="ws-kpis">`;
-  h+=`<div class="ws-kpi-i"><div class="ws-kpi-num">${allItems.length}</div><div class="ws-kpi-lbl">Clases / Eventos</div></div>`;
-  h+=`<div class="ws-kpi-i"><div class="ws-kpi-num">${durStr(totalM)}</div><div class="ws-kpi-lbl">Tiempo Total</div></div>`;
-  h+=`<div class="ws-kpi-i"><div class="ws-kpi-num">${presCnt} | ${virtCnt}</div><div class="ws-kpi-lbl">Presencial | Virtual</div></div>`;
   h+=`</div>`;
 
-  h+=`<div class="ws-table-box">`;
-  h+=`<table class="ws-table">`;
-  h+=`<thead><tr>`;
-  h+=`<th class="ws-th-time">Hora</th>`;
-  displayDays.forEach(d=>{
-    h+=`<th class="ws-th-day ${d.isToday?'today-th':''}" data-dt="${d.dStr}" title="Ver detalle de ${d.dayName}">`;
-    h+=`<div class="th-name"><span class="d-full">${d.dayName}</span><span class="d-short">${d.dayName.slice(0,3).toUpperCase()}</span></div>`;
-    h+=`<div class="th-date">${d.curD.getDate()} ${mNames[d.curD.getMonth()]}</div>`;
-    if(d.isToday) h+=`<span class="th-today-badge">Hoy</span>`;
-    h+=`</th>`;
-  });
-  h+=`</tr></thead>`;
-  h+=`<tbody>`;
+  // ---- Cuerpo ----
+  h+=`<div class="fs-body" style="grid-template-columns:${gridCols}">`;
 
-  activeSlots.forEach((sl, rIdx) => {
-    h+=`<tr>`;
-    if(sl.isTurnoStart){
-      h+=`<td class="ws-td-time turno-start ${sl.t.toLowerCase()}">`;
-      h+=`<div class="tt-time"><span class="t-inline">${sl.s} - ${sl.e}</span><span class="t-stack">${sl.s}<br>${sl.e}</span></div>`;
-      h+=`<div class="tt-badge"><span class="d-full">TURNO ${sl.t.toUpperCase()}</span><span class="d-short">${sl.t.toUpperCase()}</span></div>`;
-      h+=`</td>`;
-    } else {
-      h+=`<td class="ws-td-time"><span class="t-inline">${sl.s} - ${sl.e}</span><span class="t-stack">${sl.s}<br>${sl.e}</span></td>`;
+  // Columna de horas (todos los periodos de 04:00 a 23:30)
+  h+=`<div class="fs-timecol">`;
+  let prevTurno=null;
+  for(let p=0;p<N;p++){
+    const s=pStartMin(p), e=s+PER;
+    const tn=turnoOf(s);
+    const showBadge=(tn!==prevTurno); prevTurno=tn;
+    const tnCls = (tn==='manana')?'':tn;
+    h+=`<div class="fs-tl ${tnCls}" style="height:${PXP}px">`+
+       `<span>${minToStr(s)}</span><span>${minToStr(e)}</span>`+
+       (showBadge?`<span class="fs-tl-badge">${turnoLbl[tn]}</span>`:'')+
+       `</div>`;
+  }
+  h+=`</div>`;
+
+  // Columnas por día
+  cols.forEach(d=>{
+    const bg=`repeating-linear-gradient(to bottom,transparent 0,transparent ${PXP-1}px,#e6e9ee ${PXP-1}px,#e6e9ee ${PXP}px)`;
+    h+=`<div class="fs-daycol" style="height:${totalH}px;background:${bg}">`;
+
+    const blocks=byDay[d].slice().sort((a,b)=>a.t.start-b.t.start);
+
+    // ---- Huecos LIBRES: UNA celda por cada 45 min sin clase (cuadrícula) ----
+    const occupied=p=>blocks.some(b=>{
+      const s=pStartMin(p), e=s+PER;
+      return b.t.start<e && b.t.end>s;
+    });
+    for(let p=0;p<N;p++){
+      if(occupied(p)) continue;
+      h+=`<div class="fs-cell-free" style="top:${p*PXP}px;height:${PXP}px" `+
+         `title="Libre ${minToStr(pStartMin(p))}–${minToStr(pStartMin(p)+PER)}">`+
+         `<span class="fsc-tag">Libre</span>`+
+         `</div>`;
     }
 
-    for(let col=0; col<numCols; col++){
-      if(skipCell[rIdx][col]) continue;
+    // ---- Tarjetas de curso ----
+    blocks.forEach(b=>{
+      // solapamientos: reparte el ancho
+      const conc=blocks.filter(o=>b.t.start<o.t.end && o.t.start<b.t.end);
+      const tot=conc.length;
+      const idx=conc.findIndex(o=>o===b);
+      const wPct=100/tot;
+      const leftPct=idx*wPct;
 
-      const cell = cellData[rIdx][col];
-      if(cell && cell.free){
-        h+=`<td class="ws-td-free" rowspan="${cell.span}"><div class="ws-free${cell.span<2?' tiny':''}">`+
-           `<span class="wsf-t">${minToStr(cell.startMin)} — ${minToStr(cell.endMin)}</span>`+
-           `<span class="wsf-tag">Libre</span>`+
-           `<span class="wsf-dur">${durStr(cell.endMin-cell.startMin)}</span>`+
-           `</div></td>`;
-      } else if(!cell || !cell.items.length){
-        h+=`<td class="ws-td-empty"></td>`;
-      } else {
-        h+=`<td class="ws-td-cell" rowspan="${cell.span}">`;
-        h+=`<div class="ws-cell-wrap">`;
-        cell.items.forEach(it => {
-          const colCls = gc(it.c.curso);
-          const salon = (it.c.sal && typeof it.c.sal === 'object') ? it.c.sal[it.k] || '' : '';
-          h+=`<div class="ws-course-card ${colCls} ${it.isEvt?'is-ev':''}" data-id="${it.c.id}" data-dt="${displayDays[col].dStr}" title="${it.c.curso} (${it.t.s} - ${it.t.e})">`;
-          h+=`<div class="wsc-name">${it.c.curso}</div>`;
-          if(salon) h+=`<div class="wsc-sub">🏛️ ${salon}</div>`;
-          else if(it.c.moda) h+=`<div class="wsc-sub">${it.c.moda === 'VIRTUAL' ? '🖥️ Virtual' : '🏫 Presencial'}</div>`;
-          h+=`</div>`;
-        });
-        h+=`</div></td>`;
-      }
-    }
-    h+=`</tr>`;
+      const top=y(b.t.start);
+      const hgt=Math.max(y(b.t.end)-top, 22);
+      const col=gc(b.c.curso);
+      const isEvt=(b.c.tipo==='evento');
+      const isVirt=(b.c.moda==='VIRTUAL');
+      const cls=`fs-card ${col} ${isVirt?'virt':''} ${isEvt?'is-ev':''} `+
+                (hgt<58?'tiny':(hgt<86?'compact':''));
+      const horas=Math.round((b.t.end-b.t.start)/PER);
+
+      let meta='';
+      const nrcSec=[];
+      if(b.c.nrc && b.c.nrc!=='-' && b.c.nrc!=='1') nrcSec.push('NRC: '+b.c.nrc);
+      if(b.c.sec && b.c.sec!=='-') nrcSec.push('Sec: '+b.c.sec);
+      if(nrcSec.length) meta+=`<div class="fs-c-meta">${nrcSec.join(' · ')}</div>`;
+      meta+=`<div class="fs-c-meta">${b.t.s}–${b.t.e} (${horas} h)</div>`;
+      const salon=(b.c.sal&&b.c.sal[b.day])||'';
+      if(salon) meta+=`<div class="fs-c-meta">🏛️ ${salon}</div>`;
+      else if(b.c.sede && b.c.sede!=='-') meta+=`<div class="fs-c-meta">📍 ${b.c.sede}</div>`;
+
+      h+=`<div class="${cls.trim()}" data-id="${b.c.id}" `+
+         `style="top:${top+1}px;height:${hgt-2}px;left:calc(${leftPct}% + 2px);width:calc(${wPct}% - 4px)" `+
+         `title="${b.c.curso} (${b.t.s}-${b.t.e})">`+
+         `<div class="fs-c-name">${b.c.curso}</div>`+
+         meta+
+         `<div class="fs-c-mod">${isEvt?'📅 Evento':(isVirt?'🖥 Virtual':'🏫 Presencial')}</div>`+
+         `</div>`;
+    });
+
+    h+=`</div>`;
   });
 
-  h+=`</tbody></table></div>`;
-
+  h+=`</div></div></div>`; // fs-body, fs-grid, fs-scroll
   cont.innerHTML=h;
 
-  cont.querySelectorAll('.ws-course-card').forEach(b=>b.addEventListener('click',e=>{
+  cont.querySelectorAll('.fs-card').forEach(el=>el.addEventListener('click',e=>{
     e.stopPropagation();
-    openDet(b.dataset.id, b.dataset.dt);
-  }));
-  cont.querySelectorAll('.ws-th-day').forEach(b=>b.addEventListener('click',e=>{
-    e.stopPropagation();
-    selectedDateStr=b.dataset.dt;
-    document.getElementById('btn-view-day').click();
+    openDet(el.dataset.id, selectedDateStr);
   }));
 }
 
@@ -1386,7 +1492,8 @@ function saveSE(){
   const c=courses.find(x=>x.id===salonEditId);if(!c)return;
   if(!c.sal||typeof c.sal!=='object')c.sal={};
   c.sal[salonEditKey]=document.getElementById('se-input').value.trim();
-  saveC();closeSE();render();toast('🏛 Ambiente actualizado');
+  closeSE();render();toast('🏛 Ambiente actualizado');
+  upsertRow(c);
 }
 
 // ===== FORM HANDLING (COURSE VS EVENT) =====
@@ -1438,11 +1545,29 @@ function addDateRow(dVal='',sVal='10:00',eVal='12:00'){
   con.appendChild(div);
 }
 
+// Bloque de un día en el formulario: horario + salón
+function tsgBlock(d, s, e, sal){
+  const safe=(sal||'').replace(/"/g,'&quot;');
+  return `<div class="tsg"><div class="tst">⏰ ${DL[d]||d}</div>`+
+    `<div class="tsr"><input type="time" class="ts" data-d="${d}" value="${s}"><span>a</span><input type="time" class="te" data-d="${d}" value="${e}"></div>`+
+    `<div class="tsr" style="margin-top:6px"><input type="text" class="tsal" data-d="${d}" placeholder="🏛️ Salón / ambiente (opcional)" value="${safe}"></div>`+
+    `</div>`;
+}
+
 function updTS(){
   const con=document.getElementById('tsc');
   const chk=Array.from(document.querySelectorAll('#dpk input:checked'));
+  // preservar lo ya escrito al marcar/desmarcar días
+  const prev={};
+  con.querySelectorAll('.tsg').forEach(g=>{
+    const s=g.querySelector('.ts'); if(!s)return;
+    prev[s.dataset.d]={s:s.value,e:(g.querySelector('.te')||{}).value,sal:(g.querySelector('.tsal')||{}).value};
+  });
   if(!chk.length){con.innerHTML='';return}
-  con.innerHTML=chk.map(cb=>`<div class="tsg"><div class="tst">⏰ ${DL[cb.value]||cb.value}</div><div class="tsr"><input type="time" class="ts" data-d="${cb.value}" value="07:00"><span>a</span><input type="time" class="te" data-d="${cb.value}" value="10:45"></div></div>`).join('');
+  con.innerHTML=chk.map(cb=>{
+    const d=cb.value,p=prev[d]||{};
+    return tsgBlock(d,p.s||'07:00',p.e||'10:45',p.sal||'');
+  }).join('');
 }
 
 function openAdd(){
@@ -1484,8 +1609,10 @@ function saveForm(e){
     if(!dias.length){toast('⚠️ Selecciona al menos un día');return}
     data.dias=dias;
     data.hor={};dias.forEach(d=>{
-      const s=document.querySelector(`.ts[data-d="${d}"]`),en=document.querySelector(`.te[data-d="${d}"]`);
+      const s=document.querySelector(`#tsc .ts[data-d="${d}"]`),en=document.querySelector(`#tsc .te[data-d="${d}"]`);
       if(s&&en)data.hor[d]=s.value+'-'+en.value;
+      const sal=document.querySelector(`#tsc .tsal[data-d="${d}"]`);
+      if(sal){const v=sal.value.trim();if(v)data.sal[d]=v;else delete data.sal[d];}
     });
   } else {
     data.cat=document.getElementById('i-cat').value;
@@ -1496,8 +1623,10 @@ function saveForm(e){
       if(!dias.length){toast('⚠️ Selecciona al menos un día');return}
       data.dias=dias;
       data.hor={};dias.forEach(d=>{
-        const s=document.querySelector(`.ts[data-d="${d}"]`),en=document.querySelector(`.te[data-d="${d}"]`);
+        const s=document.querySelector(`#tsc .ts[data-d="${d}"]`),en=document.querySelector(`#tsc .te[data-d="${d}"]`);
         if(s&&en)data.hor[d]=s.value+'-'+en.value;
+        const sal=document.querySelector(`#tsc .tsal[data-d="${d}"]`);
+        if(sal){const v=sal.value.trim();if(v)data.sal[d]=v;else delete data.sal[d];}
       });
     } else {
       const rows=document.querySelectorAll('#date-rows .tsg');
@@ -1522,7 +1651,8 @@ function saveForm(e){
     courses.push(data);
     toast('✅ Ítem agregado');
   }
-  saveC();closeAdd();render();
+  closeAdd();render();
+  upsertRow(data);
 }
 
 function editC(){
@@ -1553,7 +1683,7 @@ function editC(){
     const con=document.getElementById('tsc');
     con.innerHTML=(c.dias||[]).map(d=>{
       const parts=(c.hor[d]||'07:00-10:45').split('-');
-      return `<div class="tsg"><div class="tst">⏰ ${DL[d]||d}</div><div class="tsr"><input type="time" class="ts" data-d="${d}" value="${parts[0]}"><span>a</span><input type="time" class="te" data-d="${d}" value="${parts[1]}"></div></div>`;
+      return tsgBlock(d,parts[0],parts[1],(c.sal&&c.sal[d])||'');
     }).join('');
   } else {
     document.getElementById('i-cat').value=c.cat||'📝 Examen / Práctica';
@@ -1565,7 +1695,7 @@ function editC(){
       const con=document.getElementById('tsc');
       con.innerHTML=(c.dias||[]).map(d=>{
         const parts=(c.hor[d]||'10:00-12:00').split('-');
-        return `<div class="tsg"><div class="tst">⏰ ${DL[d]||d}</div><div class="tsr"><input type="time" class="ts" data-d="${d}" value="${parts[0]}"><span>a</span><input type="time" class="te" data-d="${d}" value="${parts[1]}"></div></div>`;
+        return tsgBlock(d,parts[0],parts[1],(c.sal&&c.sal[d])||'');
       }).join('');
     } else {
       const con=document.getElementById('date-rows');con.innerHTML='';
@@ -1628,7 +1758,9 @@ function closeDet(){document.getElementById('mo-det').classList.remove('on');doc
 function delC(){
   if(!selId)return;const c=courses.find(x=>x.id===selId);if(!c)return;
   if(!confirm('¿Eliminar "'+c.curso+'"?'))return;
-  courses=courses.filter(x=>x.id!==selId);saveC();closeDet();render();toast('🗑 Ítem eliminado');
+  const delId=selId;
+  courses=courses.filter(x=>x.id!==delId);closeDet();render();toast('🗑 Ítem eliminado');
+  deleteRow(delId);
 }
 
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');
